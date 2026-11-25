@@ -1,0 +1,44 @@
+name: Uptime
+
+# Opens the live site on a schedule and runs the smoke test, so a broken domain, certificate or host
+# is noticed even when nothing was deployed (decision record 0038). A failure is a red run, and GitHub
+# emails the person who last edited this schedule. It reads only the public site: no secrets.
+
+on:
+  schedule:
+    - cron: '17 */3 * * *' # every three hours, at 17 minutes past
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Smoke test formism.app
+        run: npm run test:smoke
+        env:
+          CI: '1'
+
+      - name: Keep the Playwright trace of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test-trace
+          path: test-results/

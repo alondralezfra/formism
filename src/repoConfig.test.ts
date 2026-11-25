@@ -135,6 +135,15 @@ describe('hosting on Cloudflare (decision 0035)', () => {
     expect(file('/.github/workflows/ci.yml')).not.toMatch(/SENTRY/)
   })
 
+  it('also runs the smoke test on a schedule as the uptime check, reading only the public site (decision 0038)', () => {
+    const uptime = file('/.github/workflows/uptime.yml')
+    expect(uptime).toMatch(/schedule:\n\s+- cron: '[^']+'/)
+    expect(uptime).toMatch(/workflow_dispatch:/)
+    expect(uptime).toMatch(/run: npm run test:smoke/)
+    expect(uptime).not.toMatch(/\$\{\{\s*secrets\./)
+    expect(uptime).not.toMatch(/wrangler|command: deploy/)
+  })
+
   it('pins Wrangler 4 in both jobs: the action defaults to 3.90, which cannot read wrangler.jsonc', () => {
     expect(deploy.match(/wranglerVersion: '4\.\d+\.\d+'/g)).toHaveLength(2)
   })
