@@ -92,6 +92,23 @@ test.describe('projects home', () => {
     await expect(page).toHaveURL('/')
   })
 
+  test('the projects home does not download the stage code; opening a project does, and a reload on a tab works', async ({ page }) => {
+    const scripts: string[] = []
+    page.on('response', (r) => r.url().endsWith('.js') && scripts.push(r.url().split('/').pop()!))
+    await resetStorage(page)
+    await expect(page.getByRole('heading', { name: 'Your projects' })).toBeVisible()
+    expect(scripts.filter((f) => /^(StagePage|SongPage)-/.test(f)), 'home loaded tab code').toEqual([])
+
+    await page.getByRole('button', { name: '+ New project' }).click()
+    await expect(page.getByLabel('Project name')).toBeVisible()
+    expect(scripts.some((f) => /^StagePage-/.test(f)), 'the stage tab is fetched when a project opens').toBe(true)
+
+    await page.getByRole('link', { name: 'Cast & Parts' }).click()
+    await page.reload() // a deep link straight to a lazily loaded tab
+    await expect(page).toHaveURL(/\/cast$/)
+    await expect(page.getByRole('button', { name: '+ Add part' })).toBeVisible()
+  })
+
   test('shows a not-found page for unknown URLs', async ({ page }) => {
     await page.goto('/whatever')
     await expect(page.getByText('Page not found')).toBeVisible()

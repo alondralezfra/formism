@@ -1,14 +1,16 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
-import { CastPage } from './features/cast/CastPage'
 import { ErrorScreen } from './features/projects/ErrorScreen'
+import { LoadingScreen } from './features/projects/LoadingScreen'
 import { NotFound } from './features/projects/NotFound'
-import { OverviewPage } from './features/overview/OverviewPage'
 import { PrivacyPage } from './features/projects/PrivacyPage'
 import { ProjectsHome } from './features/projects/ProjectsHome'
 import { ProjectWorkspace } from './features/projects/ProjectWorkspace'
-import { ResourcesPage } from './features/resources/ResourcesPage'
-import { SongPage } from './features/song/SongPage'
-import { StagePage } from './features/stage/StagePage'
+
+// Each project tab is its own chunk, fetched when the tab is first opened: so the projects home
+// does not download the stage drawing code (Konva) or the song analysis (decisions/0037).
+// `page` picks the named screen out of a loaded module for the router's `lazy`.
+const page = async <Name extends string>(load: Promise<Record<Name, ComponentType>>, name: Name) => ({ Component: (await load)[name] })
 
 // URL map:   /                          projects home
 //            /privacy                   what is stored and what is sent
@@ -26,14 +28,16 @@ export const router = createBrowserRouter([
   {
     path: '/projects/:projectId',
     element: <ProjectWorkspace />,
+    // Shown while a deep link's first tab is fetched (the tabs are loaded on demand).
+    HydrateFallback: LoadingScreen,
     errorElement: <ErrorScreen />,
     children: [
       { index: true, element: <Navigate to="stage" replace /> },
-      { path: 'overview', element: <OverviewPage /> },
-      { path: 'stage', element: <StagePage /> },
-      { path: 'cast', element: <CastPage /> },
-      { path: 'song', element: <SongPage /> },
-      { path: 'resources', element: <ResourcesPage /> },
+      { path: 'overview', lazy: () => page(import('./features/overview/OverviewPage'), 'OverviewPage') },
+      { path: 'stage', lazy: () => page(import('./features/stage/StagePage'), 'StagePage') },
+      { path: 'cast', lazy: () => page(import('./features/cast/CastPage'), 'CastPage') },
+      { path: 'song', lazy: () => page(import('./features/song/SongPage'), 'SongPage') },
+      { path: 'resources', lazy: () => page(import('./features/resources/ResourcesPage'), 'ResourcesPage') },
     ],
   },
   { path: '*', element: <NotFound /> },

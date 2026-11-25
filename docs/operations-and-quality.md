@@ -40,7 +40,7 @@ Work is grouped by what must be true before the next audience can use the app. E
 | Rollback plan for a bad deploy | **Done** (decision 0035) | Cloudflare keeps old versions: dashboard -> Workers & Pages -> formism -> Deployments -> roll back to the previous version (or re-run the Deploy workflow on an older commit). Database changes (stage 2) must be backward compatible for one release so a rollback is safe. |
 | Testing on multiple devices | **Stage 1** | Playwright device profiles (phone, tablet) in CI, plus a hands-on pass on a real iPhone/iPad and an Android phone before each beta release (Safari behaves differently: audio, storage eviction, 100vh). |
 | Testing on slow networks and offline | **Stage 1** | Throttled-network e2e run against the production build (first load, then a reload). The app should keep working offline once loaded: evaluate a service worker (PWA) for offline use in rehearsal rooms, as the plan wants. |
-| Performance budget | **Now** (measure) / **Stage 1** (enforce) | The build is one 867 kB JavaScript file (CI already warns above 500 kB). Code-split the heavy parts (the tempo estimator, Konva) and set a size budget that fails the build. |
+| Performance budget | **Done** (decision 0037) | Each project tab loads on demand, so the first-load file is about 330 kB (it was 908 kB), and the build **fails** if the first-load file passes 400 kB or any file passes 500 kB. Still to do: measure on a real slow phone and network (the throttled-network row). |
 
 ### Security
 | Item | Status | Notes |
