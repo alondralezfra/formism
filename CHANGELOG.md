@@ -4,6 +4,12 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Offline use and installing the app)
+- **After the first visit, Formism opens with no connection** (rehearsal rooms with poor wifi): a small service worker saves the app's files, and your projects and songs already live on the device. The first time, a notice says "Formism is ready to work offline."
+- **A new version never changes under you**: when one is deployed, a notice says "A new version of Formism is ready" with **Reload** or **Later**. The page looks for new versions hourly and when you return to the tab.
+- **Installable:** a web app manifest and icons (192, 512 and a maskable one) let phones and desktops add Formism to the home screen or as an app. `sw.js` and the manifest are never cached by the browser.
+- Built without a new dependency: a service worker template filled in per build (`scripts/serviceWorker.ts`, with tests), a plugin in `vite.config.ts` that writes `dist/sw.js`, and `lib/serviceWorker.ts` for registration. Tested with the network off in a real browser (`e2e/offline.spec.ts`); every other end-to-end test runs with service workers blocked. The post-deploy smoke test now also checks the live site saved itself. The first visit downloads all tabs in the background after the page loads. Decision record 0040. No saved data changed.
+
 ### Added (An uptime check: the smoke test every three hours)
 - **A new `Uptime` workflow runs the smoke test against formism.app every three hours** (and on demand from the Actions tab), so a broken domain, certificate or host is noticed even when nothing was deployed. A failure is a red run and GitHub emails whoever last edited the schedule. No secrets, no deploy. Decision record 0038. Limits: up to about three hours before it notices, and GitHub pauses schedules after 60 days without activity (the decision record says how to restart it or add an outside monitor). No app code or saved data changed.
 

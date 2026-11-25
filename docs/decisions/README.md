@@ -62,3 +62,4 @@ What becomes easier, what becomes harder, what to watch for. Alternatives consid
 | [0037](0037-lazy-tabs-and-a-bundle-size-budget.md) | Project tabs load on demand (lazy routes); a size budget fails the build (first-load file 400 kB, any file 500 kB)
 | [0038](0038-scheduled-smoke-test-as-uptime-check.md) | The smoke test also runs every three hours as the uptime check (no outside monitor yet)
 | [0039](0039-crash-reports-to-sentry-with-names-scrubbed.md) | Crash reports to Sentry (production only, loaded on demand), built from an allow-list so no names or project content can be sent
+| [0040](0040-offline-use-with-a-small-service-worker.md) | Offline use: a small hand-written service worker (saves the app, network-first page, prompted update), a manifest, tested with the network off

@@ -26,5 +26,8 @@ test('the deployed site loads, makes a project that survives a reload, and logs 
   await expect(page).toHaveURL(address)
   await expect(page.getByLabel('Project name')).toHaveValue(projectName)
 
+  // The service worker saved the app for offline use (decisions/0040); a failed install would leave this empty.
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).length), { timeout: 30_000 }).toBeGreaterThan(0)
+
   expect(problems).toEqual([])
 })

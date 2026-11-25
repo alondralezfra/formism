@@ -23,6 +23,7 @@ Every control in the app is built **once** here and reused. A screen never style
 | `Drawer` | A slide-over panel (phone version of a sidebar), from the left or the right (`side`) | Radix dialog. |
 | `fieldClass` (`field.ts`) | The shared look of text-like controls | Compose it (`cn(fieldClass, ...)`); never copy the string. |
 | `ThemeToggle` (`components/`) | The light/dark switch | |
+| `UpdatePrompt` / `UpdateNotice` (`components/`) | The "new version ready: Reload / Later" and "ready to work offline" notices along the bottom of the screen, driven by `lib/serviceWorker` | Decision 0040. `UpdateNotice` is the plain notice, `UpdatePrompt` connects it. |
 | `PartSwatch` (`components/`) | A small circle in a part's colour (neutral, or dashed when there is no part) | Moved here when the stage's notes panel became its second feature to use it. |
 
 Feature-specific pieces that more than one screen could want live in their feature folder until a second feature needs them, then move up here (as `PartSwatch` did).

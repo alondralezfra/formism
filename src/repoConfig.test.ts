@@ -6,7 +6,7 @@ import { requiredNodeMajor } from '../scripts/doctorChecks.ts'
 // by accident: put it back rather than loosening the test, unless the safeguard is deliberately changing
 // (then update docs/operations-and-quality.md and the decision record, docs/decisions/0022).
 
-const raw = import.meta.glob(['/.github/**/*.{yml,yaml}', '/package.json', '/.gitignore', '/playwright.screenshots.config.ts', '/playwright.smoke.config.ts', '/wrangler.jsonc', '/public/_headers', '/index.html', '/.claude/skills/*/SKILL.md'], {
+const raw = import.meta.glob(['/.github/**/*.{yml,yaml}', '/package.json', '/.gitignore', '/playwright.screenshots.config.ts', '/playwright.smoke.config.ts', '/wrangler.jsonc', '/public/_headers', '/index.html', '/public/manifest.webmanifest', '/.claude/skills/*/SKILL.md'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -199,6 +199,32 @@ describe('the page description and social image', () => {
     expect(page).toMatch(/<meta property="og:image:alt" content="[^"]+" \/>/)
     expect(page).toContain('<meta name="twitter:card" content="summary_large_image" />')
     expect(Object.keys(import.meta.glob('/public/social-image.png', { query: '?url', import: 'default', eager: true }))).toHaveLength(1)
+  })
+})
+
+describe('the web app manifest', () => {
+  const page = file('/index.html')
+  const manifest = JSON.parse(file('/public/manifest.webmanifest')) as {
+    theme_color: string
+    icons: { src: string; sizes: string; purpose?: string }[]
+  }
+  const files = Object.keys(import.meta.glob('/public/*.png', { query: '?url', import: 'default', eager: true }))
+
+  it('is linked from the page, and uses the same colour as the phone toolbar', () => {
+    expect(page).toContain('<link rel="manifest" href="/manifest.webmanifest" />')
+    expect(page).toContain(`<meta name="theme-color" content="${manifest.theme_color}" />`)
+  })
+
+  it('has the 192 and 512 pixel icons the browsers ask for, one of them maskable, and every file exists', () => {
+    expect(manifest.icons.map((icon) => icon.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']))
+    expect(manifest.icons.some((icon) => icon.purpose === 'maskable')).toBe(true)
+    for (const icon of manifest.icons) expect(files, icon.src).toContain(`/public${icon.src}`)
+  })
+
+  it('has no-cache headers for the service worker and the manifest, so a new version is noticed', () => {
+    const headers = file('/public/_headers')
+    expect(headers).toMatch(/\/sw\.js\n\s+Cache-Control: no-cache/)
+    expect(headers).toMatch(/\/manifest\.webmanifest\n\s+Cache-Control: no-cache/)
   })
 })
 
