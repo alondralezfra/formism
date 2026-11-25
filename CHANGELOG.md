@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (A page description and a link-preview image)
+- **Pasting formism.app into a chat or social post now shows a card**: the name, a one-line description and a 1200x630 picture (the three dots on indigo, "Formism" and "Formations, cast and music for dance directors."). The page also has a `description` for search results, a 160-character-or-less check, and Open Graph and Twitter tags. Nothing in the app or its saved data changed. Operations checklist row "Favicon, social image, page title and description" is done.
+
 ### Added (A smoke test of the live site after each deploy)
 - **`npm run test:smoke`** opens the deployed formism.app in a fresh browser, creates a project, reloads its address and checks it came back, and fails on any console error, crash, failed request or HTTP error. The **Deploy workflow runs it after every production deploy** (a new `smoke-test` job); a failure is a red check and an email, and production is not rolled back automatically. It lives in `smoke/` with its own `playwright.smoke.config.ts`, so `verify` and `npm run test:e2e` never touch the live site. Decision record 0036.
 - **It already found something:** Cloudflare adds its Web Analytics script to every page and our Content-Security-Policy blocks it, so every visitor gets a console error. Turn the automatic injection off in the Cloudflare dashboard (analytics is a Stage 3 decision); the smoke test stays red until then. No app code or saved data changed.

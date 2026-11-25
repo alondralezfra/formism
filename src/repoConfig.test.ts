@@ -162,6 +162,26 @@ describe('the app icon', () => {
   })
 })
 
+describe('the page description and social image', () => {
+  const page = file('/index.html')
+
+  it('has a description of a sensible length that link previews reuse', () => {
+    const description = /<meta name="description" content="([^"]+)" \/>/.exec(page)?.[1] ?? ''
+    expect(description.length).toBeGreaterThan(50)
+    expect(description.length).toBeLessThanOrEqual(160) // search results cut longer ones
+    expect(page).toContain(`<meta property="og:description" content="${description}" />`)
+  })
+
+  it('points link previews at a 1200x630 image served from the app, and the file exists', () => {
+    expect(page).toContain('<meta property="og:image" content="https://formism.app/social-image.png" />')
+    expect(page).toContain('<meta property="og:image:width" content="1200" />')
+    expect(page).toContain('<meta property="og:image:height" content="630" />')
+    expect(page).toMatch(/<meta property="og:image:alt" content="[^"]+" \/>/)
+    expect(page).toContain('<meta name="twitter:card" content="summary_large_image" />')
+    expect(Object.keys(import.meta.glob('/public/social-image.png', { query: '?url', import: 'default', eager: true }))).toHaveLength(1)
+  })
+})
+
 describe('the local dependency check', () => {
   it('is an npm script that runs the same blocking audit as CI', () => {
     const scripts = (JSON.parse(file('/package.json')) as { scripts: Record<string, string> }).scripts
