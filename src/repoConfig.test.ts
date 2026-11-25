@@ -127,6 +127,14 @@ describe('hosting on Cloudflare (decision 0035)', () => {
     expect(file('/playwright.smoke.config.ts')).toMatch(/process\.env\.SMOKE_URL \?\? 'https:\/\/formism\.app'/)
   })
 
+  it('gives only the production build the Sentry address, from a repository variable, never a secret (decision 0039)', () => {
+    const production = deploy.slice(deploy.indexOf('  production:'), deploy.indexOf('  smoke-test:'))
+    expect(production).toMatch(/VITE_SENTRY_DSN: \$\{\{ vars\.SENTRY_DSN \}\}/)
+    expect(production).toMatch(/VITE_RELEASE: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/)
+    expect(deploy.match(/VITE_SENTRY_DSN/g)).toHaveLength(1) // not the preview build, not CI
+    expect(file('/.github/workflows/ci.yml')).not.toMatch(/SENTRY/)
+  })
+
   it('pins Wrangler 4 in both jobs: the action defaults to 3.90, which cannot read wrangler.jsonc', () => {
     expect(deploy.match(/wranglerVersion: '4\.\d+\.\d+'/g)).toHaveLength(2)
   })
@@ -142,6 +150,9 @@ describe('hosting on Cloudflare (decision 0035)', () => {
       expect(csp).toContain(directive)
     }
     expect(csp).not.toMatch(/script-src[^;]*unsafe/)
+    // The one outside host the app may talk to: Sentry's intake, for crash reports (decision 0039).
+    const connect = /connect-src ([^;]+)/.exec(csp)?.[1].split(' ') ?? []
+    expect(connect.filter((source) => source !== "'self'" && !/^https:\/\/\*\.ingest(\.[a-z]+)?\.sentry\.io$/.test(source))).toEqual([])
     expect(headers).toMatch(/X-Content-Type-Options: nosniff/)
   })
 })

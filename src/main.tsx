@@ -5,6 +5,7 @@ import App from './App.tsx'
 import { startAutosave } from './store/autosave'
 import { startHistory } from './store/history'
 import { startTransport } from './store/transport'
+import { startErrorReporting } from './lib/errorReporting'
 import { initTheme } from './theme/theme'
 
 // These run before the first render so there's no flash of the wrong theme
@@ -13,6 +14,7 @@ initTheme()
 startAutosave()
 startHistory()
 startTransport()
+startErrorReporting() // fetches its code in the background, and only in a build that has a DSN
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

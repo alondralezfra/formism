@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const exportProject = vi.hoisted(() => vi.fn<(id: string) => Promise<void>>())
 vi.mock('./backup', () => ({ exportProject }))
+const reportError = vi.hoisted(() => vi.fn<(error: unknown) => void>())
+vi.mock('../../lib/errorReporting', () => ({ reportError }))
 
 const { ErrorScreen } = await import('./ErrorScreen')
 
@@ -33,6 +35,11 @@ beforeEach(() => {
 })
 
 describe('ErrorScreen', () => {
+  it('reports the crash so it can be fixed', () => {
+    renderCrashAt('/crash')
+    expect(reportError).toHaveBeenCalledWith(expect.objectContaining({ message: 'Boom' }))
+  })
+
   it('tells the person something went wrong and that their work is saved, as an alert', () => {
     renderCrashAt('/crash')
     expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong')

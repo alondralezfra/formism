@@ -5,12 +5,12 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { PrivacyPage } from './PrivacyPage'
 
-const renderPage = () =>
+const renderPage = (reportsCrashes?: boolean) =>
   render(
     <MemoryRouter initialEntries={['/privacy']}>
       <Routes>
         <Route path="/" element={<p>Projects home</p>} />
-        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/privacy" element={<PrivacyPage reportsCrashes={reportsCrashes} />} />
       </Routes>
     </MemoryRouter>,
   )
@@ -25,6 +25,16 @@ describe('PrivacyPage', () => {
     // The promises the page makes about the app: if the app changes, this page must change with it.
     expect(screen.getByText(/no accounts, no analytics, no advertising and no cookies/)).toBeInTheDocument()
     expect(screen.getByText(/Nothing you enter/)).toBeInTheDocument()
+  })
+
+  it('says nothing about crash reports when this build sends none, and says exactly what they hold when it does', () => {
+    const { unmount } = renderPage(false)
+    expect(screen.queryByText(/error report/)).not.toBeInTheDocument()
+    unmount()
+    renderPage(true)
+    const report = screen.getByText(/sends a short error report to Sentry/)
+    expect(report).toHaveTextContent('never contains your projects, dancers’ names, notes, links or song files')
+    expect(report).toHaveTextContent('at most ten')
   })
 
   it('has a way back to the projects, from the header and from the end of the page', async () => {

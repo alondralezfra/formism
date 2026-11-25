@@ -55,7 +55,7 @@ src/
   features/       Screens, one folder per feature, each documented in docs/features/.  (enforced)
   components/     Shared UI: ui/ (Button, IconButton, Icon, Input, Select, Checkbox, FileButton, Slider, NumberField, Textarea, SectionHeader, Drawer, Popover, buttonVariants; see components.md), ThemeToggle
   theme/          Theme switching + the canvas colour hook
-  lib/            Small helpers (cn, readableOn, devicePixels, hash, format, typing, playheadClock, download, useDevicePixelRatio, useElementSize)
+  lib/            Small helpers (cn, readableOn, devicePixels, hash, format, typing, playheadClock, download, useDevicePixelRatio, useElementSize, errorReporting + scrubEvent: crash reports to Sentry, decision 0039)
   router.tsx      URL map (project screens are tabs: Stage, Cast & Parts, Song, Resources)
 ```
 
