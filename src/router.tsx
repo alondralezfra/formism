@@ -3,6 +3,7 @@ import { CastPage } from './features/cast/CastPage'
 import { ErrorScreen } from './features/projects/ErrorScreen'
 import { NotFound } from './features/projects/NotFound'
 import { OverviewPage } from './features/overview/OverviewPage'
+import { PrivacyPage } from './features/projects/PrivacyPage'
 import { ProjectsHome } from './features/projects/ProjectsHome'
 import { ProjectWorkspace } from './features/projects/ProjectWorkspace'
 import { ResourcesPage } from './features/resources/ResourcesPage'
@@ -10,6 +11,7 @@ import { SongPage } from './features/song/SongPage'
 import { StagePage } from './features/stage/StagePage'
 
 // URL map:   /                          projects home
+//            /privacy                   what is stored and what is sent
 //            /projects/:id/overview     the project's summary and problems
 //            /projects/:id/stage        the stage editor
 //            /projects/:id/cast         parts, sections and the assignment grid
@@ -20,6 +22,7 @@ import { StagePage } from './features/stage/StagePage'
 export const router = createBrowserRouter([
   // A screen that crashes shows the error screen (with a way to download the open project), not a blank page.
   { path: '/', element: <ProjectsHome />, errorElement: <ErrorScreen /> },
+  { path: '/privacy', element: <PrivacyPage />, errorElement: <ErrorScreen /> },
   {
     path: '/projects/:projectId',
     element: <ProjectWorkspace />,

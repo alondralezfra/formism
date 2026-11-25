@@ -130,6 +130,13 @@ export function ProjectsHome() {
             </li>
           ))}
         </ul>
+
+        <p className="mt-8 text-sm text-muted-foreground">
+          Your projects stay on this device.{' '}
+          <Link to="/privacy" className="inline-flex min-h-10 items-center text-link underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            Privacy
+          </Link>
+        </p>
       </main>
     </div>
   )
