@@ -104,6 +104,8 @@ test.describe('projects home', () => {
     expect(scripts.some((f) => /^StagePage-/.test(f)), 'the stage tab is fetched when a project opens').toBe(true)
 
     await page.getByRole('link', { name: 'Cast & Parts' }).click()
+    // The router fetches a lazy tab before it changes the address, so wait for the new address before reloading.
+    await expect(page).toHaveURL(/\/cast$/)
     await page.reload() // a deep link straight to a lazily loaded tab
     await expect(page).toHaveURL(/\/cast$/)
     await expect(page.getByRole('button', { name: '+ Add part' })).toBeVisible()

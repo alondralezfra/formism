@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Fixed (A flaky browser test of lazily loaded tabs)
+- The e2e test that reloads on the Cast & Parts tab reloaded right after clicking it, before the router (which fetches a lazy tab first) had changed the address, so on a slow machine it reloaded the Stage and failed in CI. It now waits for the new address first. No app code or saved data changed.
+
 ### Changed (A smaller first load: tabs load on demand, with a size budget)
 - **The projects home no longer downloads the whole app.** The single 908 kB file is now a first-load file of about 330 kB (105 kB compressed) plus one file per project tab, fetched when the tab is opened (the Stage tab, with the drawing library, is about 397 kB and loads when a project opens; the song analysis loads with the Song tab). Opening a project address directly shows a brief "Loading…". Decision record 0037.
 - **The build now fails if it grows past a budget**: first-load file over 400 kB, or any file over 500 kB. It was a warning nobody acted on. The rules are in `scripts/bundleBudget.ts` (new file, with tests), run by a small plugin in `vite.config.ts`.
