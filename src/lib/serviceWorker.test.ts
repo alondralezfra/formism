@@ -81,6 +81,13 @@ describe('registerServiceWorker', () => {
     expect(console.warn).toHaveBeenCalled()
   })
 
+  it('does nothing, without an error, when the browser hands back no registration (workers blocked)', async () => {
+    const container = new FakeContainer(false)
+    container.register.mockResolvedValueOnce(undefined as unknown as ServiceWorkerRegistration)
+    const { getUpdateState } = await start(container)
+    expect(getUpdateState()).toEqual({ updateReady: false, offlineReady: false })
+  })
+
   it('says the app is ready offline when the first install finishes, with nothing running before', async () => {
     const container = new FakeContainer(false)
     const worker = new FakeWorker()

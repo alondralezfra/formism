@@ -23,3 +23,5 @@ Projects live on the device (localStorage) and so do songs (IndexedDB), so the d
 - Alternatives: `vite-plugin-pwa` (more tooling than the need; revisit if the worker grows beyond a page or two), installable only (no offline), nothing.
 
 The update notice (`UpdatePrompt`) and the worker registration are loaded on demand, after the first screen: together they pushed the first-load file just over the 400 kB budget of decision 0037, and nothing needs them before the page is drawn.
+
+Registering does nothing when the browser answers with no registration (Playwright's blocked-workers mode does), as well as when it throws: the app never fails because the worker is unavailable.

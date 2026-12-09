@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Fixed (Offline: no error when the browser gives no service worker registration)
+- Registering the offline worker assumed the browser always hands back a registration. Where it does not (Playwright's blocked-workers mode, which every browser test but the offline one uses), it threw "Cannot read properties of undefined (reading 'installing')" a moment after the page loaded, which failed the no-console-errors stage test in CI on a slow run. It now does nothing in that case. No saved data changed.
+
 ### Added (Offline use and installing the app)
 - **After the first visit, Formism opens with no connection** (rehearsal rooms with poor wifi): a small service worker saves the app's files, and your projects and songs already live on the device. The first time, a notice says "Formism is ready to work offline."
 - **A new version never changes under you**: when one is deployed, a notice says "A new version of Formism is ready" with **Reload** or **Later**. The page looks for new versions hourly and when you return to the tab.

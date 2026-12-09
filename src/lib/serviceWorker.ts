@@ -58,6 +58,8 @@ export async function registerServiceWorker({
     console.warn('The app could not be saved for offline use', error) // a warning: the app itself works fine
     return
   }
+  // Some browsers and test tools (Playwright's `serviceWorkers: 'block'`) answer with nothing instead of a registration.
+  if (!registration) return
   const current = registration
 
   const watch = (worker: ServiceWorker | null) => {
