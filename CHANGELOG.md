@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (An uptime check: the smoke test every three hours)
+- **A new `Uptime` workflow runs the smoke test against formism.app every three hours** (and on demand from the Actions tab), so a broken domain, certificate or host is noticed even when nothing was deployed. A failure is a red run and GitHub emails whoever last edited the schedule. No secrets, no deploy. Decision record 0038. Limits: up to about three hours before it notices, and GitHub pauses schedules after 60 days without activity (the decision record says how to restart it or add an outside monitor). No app code or saved data changed.
+
 ### Fixed (A flaky browser test of lazily loaded tabs)
 - The e2e test that reloads on the Cast & Parts tab reloaded right after clicking it, before the router (which fetches a lazy tab first) had changed the address, so on a slow machine it reloaded the Stage and failed in CI. It now waits for the new address first. No app code or saved data changed.
 
