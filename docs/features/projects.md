@@ -15,6 +15,7 @@
 - **Saving**: every change is autosaved ~0.4 s later; the header shows *Saving…* / *Saved* / *Couldn't save*. Pending changes are saved immediately when you switch projects or hide/close the tab. Loading a project doesn't trigger a save.
 - **Storage**: currently the browser's `localStorage` (this device only). Each project is stored with a data-version number so older saves are upgraded when opened, plus bookkeeping for future cloud sync (kept beside the project, not in it). Deleting a project removes it immediately (and clears its song file from the device if no other project uses it); once cloud sync exists, a synced project is kept as a hidden tombstone until the cloud is told.
 - **One-time import**: the original prototype kept a single project under its own key; the first time the home screen loads it is moved into a real project and the old copy removed (only after the new one is written; unreadable old data is left untouched).
+- **Offline and install**: after the first visit the app opens with no connection (a small service worker saves its files; projects and songs already live on the device). The first time it says "Formism is ready to work offline."; when a new version is deployed, "A new version of Formism is ready" with **Reload** or **Later** (nothing changes under you until you reload). It can be added to a phone's home screen (a web app manifest and icons). Decision 0040.
 - **Theme**: light/dark toggle on both screens, remembered, defaulting to the system preference.
 
 ## Not yet built

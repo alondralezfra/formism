@@ -21,6 +21,9 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     channel: process.env.CI ? undefined : 'msedge',
     trace: 'retain-on-failure',
+    // The service worker (decisions/0040) is tested on its own in e2e/offline.spec.ts; blocked elsewhere so
+    // no other test can be served from a saved copy.
+    serviceWorkers: 'block',
   },
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,

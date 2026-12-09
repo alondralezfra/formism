@@ -15,6 +15,8 @@ startAutosave()
 startHistory()
 startTransport()
 startErrorReporting() // fetches its code in the background, and only in a build that has a DSN
+// Save the app for offline use once the page has loaded, so it never competes with the first screen.
+if (import.meta.env.PROD) window.addEventListener('load', () => void import('./lib/serviceWorker').then((worker) => worker.registerServiceWorker()))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
