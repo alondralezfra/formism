@@ -1,10 +1,23 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type Plugin } from 'vitest/config'
+import { bundleBudgetProblems } from './scripts/bundleBudget.ts'
+
+// Fails the build when the app grows past its size budget (decisions/0037).
+const bundleBudget = (): Plugin => ({
+  name: 'bundle-budget',
+  generateBundle(_options, bundle) {
+    const chunks = Object.values(bundle).flatMap((file) =>
+      file.type === 'chunk' ? [{ fileName: file.fileName, bytes: Buffer.byteLength(file.code), isEntry: file.isEntry }] : [],
+    )
+    const problems = bundleBudgetProblems(chunks)
+    if (problems.length > 0) this.error(['Over the size budget:', ...problems.map((p) => `  ${p}`)].join('\n'))
+  },
+})
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), bundleBudget()],
   test: {
     // Unit + integration tests live next to the code. Browser tests are in e2e/ (Playwright).
     include: ['src/**/*.test.{ts,tsx}'],

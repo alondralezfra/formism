@@ -4,6 +4,12 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Changed (A smaller first load: tabs load on demand, with a size budget)
+- **The projects home no longer downloads the whole app.** The single 908 kB file is now a first-load file of about 330 kB (105 kB compressed) plus one file per project tab, fetched when the tab is opened (the Stage tab, with the drawing library, is about 397 kB and loads when a project opens; the song analysis loads with the Song tab). Opening a project address directly shows a brief "Loading…". Decision record 0037.
+- **The build now fails if it grows past a budget**: first-load file over 400 kB, or any file over 500 kB. It was a warning nobody acted on. The rules are in `scripts/bundleBudget.ts` (new file, with tests), run by a small plugin in `vite.config.ts`.
+- **The Privacy page loads on demand too**: with the crash-reporting code added to the first-load file it was 402 kB, just over the budget.
+- A browser tab left open across a deploy can show the error screen (with Reload) when it opens a tab it had not loaded yet; an update prompt comes with the offline work. No saved data changed.
+
 ### Added (Crash reports to Sentry, with nothing identifying)
 - **When the app crashes, a short report can now reach us**: what went wrong, where in the code, and the browser and operating system. It is **off until the owner sets it up**: a Sentry address in the repository variable `SENTRY_DSN` (decision record 0039 has the steps). Only the production build reports; development, tests, CI and previews send nothing, and the Sentry code is loaded only then, after the first screen.
 - **A report is built from an allow-list**: error kind, a message cut to 200 characters with anything in quotes blanked (the browser quotes the values it mentions), code locations, release, browser and OS. Never the user, extra data, clicks, console lines, request data, cookies, query strings, project names or ids, dancers' names, notes or songs; at most ten per visit. A test fills a report with names, an email, ids and cookies and checks none survive.
