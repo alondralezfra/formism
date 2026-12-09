@@ -21,3 +21,5 @@ Projects live on the device (localStorage) and so do songs (IndexedDB), so the d
 - The song file is on the device, so a song works offline; a new device still has to re-attach it (0013).
 - Not done: background sync, push, and a way to see the cache size or clear it.
 - Alternatives: `vite-plugin-pwa` (more tooling than the need; revisit if the worker grows beyond a page or two), installable only (no offline), nothing.
+
+The update notice (`UpdatePrompt`) and the worker registration are loaded on demand, after the first screen: together they pushed the first-load file just over the 400 kB budget of decision 0037, and nothing needs them before the page is drawn.

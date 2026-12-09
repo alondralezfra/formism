@@ -8,6 +8,7 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 - **After the first visit, Formism opens with no connection** (rehearsal rooms with poor wifi): a small service worker saves the app's files, and your projects and songs already live on the device. The first time, a notice says "Formism is ready to work offline."
 - **A new version never changes under you**: when one is deployed, a notice says "A new version of Formism is ready" with **Reload** or **Later**. The page looks for new versions hourly and when you return to the tab.
 - **Installable:** a web app manifest and icons (192, 512 and a maskable one) let phones and desktops add Formism to the home screen or as an app. `sw.js` and the manifest are never cached by the browser.
+- The update notice and the worker registration load on demand, after the first screen, to keep the first-load file under the 400 kB budget (decision 0037).
 - Built without a new dependency: a service worker template filled in per build (`scripts/serviceWorker.ts`, with tests), a plugin in `vite.config.ts` that writes `dist/sw.js`, and `lib/serviceWorker.ts` for registration. Tested with the network off in a real browser (`e2e/offline.spec.ts`); every other end-to-end test runs with service workers blocked. The post-deploy smoke test now also checks the live site saved itself. The first visit downloads all tabs in the background after the page loads. Decision record 0040. No saved data changed.
 
 ### Added (An uptime check: the smoke test every three hours)
