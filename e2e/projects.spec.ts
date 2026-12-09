@@ -97,7 +97,7 @@ test.describe('projects home', () => {
     page.on('response', (r) => r.url().endsWith('.js') && scripts.push(r.url().split('/').pop()!))
     await resetStorage(page)
     await expect(page.getByRole('heading', { name: 'Your projects' })).toBeVisible()
-    expect(scripts.filter((f) => /^(StagePage|SongPage)-/.test(f)), 'home loaded tab code').toEqual([])
+    expect(scripts.filter((f) => /^(StagePage|SongPage|PrivacyPage)-/.test(f)), 'home loaded tab code').toEqual([])
 
     await page.getByRole('button', { name: '+ New project' }).click()
     await expect(page.getByLabel('Project name')).toBeVisible()

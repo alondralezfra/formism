@@ -3,11 +3,10 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { ErrorScreen } from './features/projects/ErrorScreen'
 import { LoadingScreen } from './features/projects/LoadingScreen'
 import { NotFound } from './features/projects/NotFound'
-import { PrivacyPage } from './features/projects/PrivacyPage'
 import { ProjectsHome } from './features/projects/ProjectsHome'
 import { ProjectWorkspace } from './features/projects/ProjectWorkspace'
 
-// Each project tab is its own chunk, fetched when the tab is first opened: so the projects home
+// Each project tab is its own chunk, fetched when the tab is first opened, so the projects home
 // does not download the stage drawing code (Konva) or the song analysis (decisions/0037).
 // `page` picks the named screen out of a loaded module for the router's `lazy`.
 const page = async <Name extends string>(load: Promise<Record<Name, ComponentType>>, name: Name) => ({ Component: (await load)[name] })
@@ -24,7 +23,7 @@ const page = async <Name extends string>(load: Promise<Record<Name, ComponentTyp
 export const router = createBrowserRouter([
   // A screen that crashes shows the error screen (with a way to download the open project), not a blank page.
   { path: '/', element: <ProjectsHome />, errorElement: <ErrorScreen /> },
-  { path: '/privacy', element: <PrivacyPage />, errorElement: <ErrorScreen /> },
+  { path: '/privacy', lazy: () => page(import('./features/projects/PrivacyPage'), 'PrivacyPage'), errorElement: <ErrorScreen /> },
   {
     path: '/projects/:projectId',
     element: <ProjectWorkspace />,
