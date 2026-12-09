@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useRouteError } from 'react-router'
 import { Button } from '../../components/ui/Button'
+import { reportError } from '../../lib/errorReporting'
 import { exportProject } from './backup'
 
 const describe = (error: unknown) =>
@@ -18,6 +19,7 @@ export function ErrorScreen({ reload = () => window.location.reload() }: { reloa
 
   useEffect(() => {
     console.error('The app crashed', error)
+    reportError(error)
   }, [error])
 
   const download = async () => {

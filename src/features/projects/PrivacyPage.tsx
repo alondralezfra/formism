@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { ThemeToggle } from '../../components/ThemeToggle'
+import { errorReportingEnabled } from '../../lib/errorReporting'
 
 // What Formism stores and sends, in plain words (docs/operations-and-quality.md, "Privacy note").
 // If a change adds accounts, sync, error reports or analytics, this page changes in the same change.
@@ -37,11 +38,16 @@ const sections: { id: string; title: string; body: string[] }[] = [
   {
     id: 'changes',
     title: 'If this changes',
-    body: ['Before Formism sends anything off your device (for example accounts, sharing with dancers or error reports), this page will say what, and why.'],
+    body: ['Before Formism sends anything off your device (for example accounts or sharing with dancers), this page will say what, and why.'],
   },
 ]
 
-export function PrivacyPage() {
+/** Said only when this build really reports crashes (a production build with an error-tracking address). */
+const crashReports =
+  'If the app crashes, it sends a short error report to Sentry, an error-tracking service, so the problem can be fixed: what went wrong, where in the code, and the type of browser and device. A report never contains your projects, dancers’ names, notes, links or song files, and at most ten are sent per visit.'
+
+export function PrivacyPage({ reportsCrashes = errorReportingEnabled() }: { reportsCrashes?: boolean }) {
+  const shown = sections.map((s) => (s.id === 'sent' && reportsCrashes ? { ...s, body: [...s.body, crashReports] } : s))
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <header className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2">
@@ -57,7 +63,7 @@ export function PrivacyPage() {
         <h1 className="mb-1 text-xl font-semibold">Privacy</h1>
         <p className="mb-6 text-muted-foreground">Formism keeps your work on your device. Here is exactly what that means.</p>
 
-        {sections.map((s) => (
+        {shown.map((s) => (
           <section key={s.id} aria-labelledby={`privacy-${s.id}`} className="mb-6">
             <h2 id={`privacy-${s.id}`} className="mb-2 text-lg font-semibold">
               {s.title}

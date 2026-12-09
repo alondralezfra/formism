@@ -4,6 +4,11 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Crash reports to Sentry, with nothing identifying)
+- **When the app crashes, a short report can now reach us**: what went wrong, where in the code, and the browser and operating system. It is **off until the owner sets it up**: a Sentry address in the repository variable `SENTRY_DSN` (decision record 0039 has the steps). Only the production build reports; development, tests, CI and previews send nothing, and the Sentry code is loaded only then, after the first screen.
+- **A report is built from an allow-list**: error kind, a message cut to 200 characters with anything in quotes blanked (the browser quotes the values it mentions), code locations, release, browser and OS. Never the user, extra data, clicks, console lines, request data, cookies, query strings, project names or ids, dancers' names, notes or songs; at most ten per visit. A test fills a report with names, an email, ids and cookies and checks none survive.
+- The error screen reports the errors the router caught. The **Privacy page says exactly this, but only in a build that reports**. The security policy allows Sentry's intake hosts for connections and nothing else outside the app. New dependency `@sentry/browser`. No saved data changed. Not yet: readable stack traces (source-map upload).
+
 ### Added (A privacy page)
 - **A plain Privacy page at `/privacy`**, linked under the project list ("Your projects stay on this device. Privacy"): what is stored in the browser (projects, song files, theme), that nothing you enter leaves the device, no accounts, analytics, advertising or cookies (the host, Cloudflare, sees ordinary request details such as the internet address), that backup files contain the dancers' names, and how to keep or delete work. It must be updated by any change that sends data off the device. Tested (component, browser flow, accessibility scan in both themes and sizes, screenshots). Operations checklist: the privacy note is done. No saved data changed.
 
