@@ -81,6 +81,17 @@ test.describe('projects home', () => {
     await expect(page).toHaveURL('/')
   })
 
+  test('links to a privacy page that can be reloaded, and back again', async ({ page }) => {
+    await resetStorage(page)
+    await page.getByRole('link', { name: 'Privacy' }).click()
+    await expect(page).toHaveURL('/privacy')
+    await expect(page.getByRole('heading', { name: 'What leaves this device' })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+    await page.getByRole('link', { name: 'Back to your projects' }).click()
+    await expect(page).toHaveURL('/')
+  })
+
   test('shows a not-found page for unknown URLs', async ({ page }) => {
     await page.goto('/whatever')
     await expect(page.getByText('Page not found')).toBeVisible()

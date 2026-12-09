@@ -126,6 +126,20 @@ for (const scheme of themes) {
   }
 }
 
+test.describe('the privacy page', () => {
+  for (const scheme of themes) {
+    for (const [sizeName, size] of sizes) {
+      test(`is accessible in the ${scheme} theme on a ${sizeName}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme })
+        await page.setViewportSize(size)
+        await page.goto('/privacy')
+        await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+        await expectAccessible(page, `the privacy page (${scheme}, ${sizeName})`)
+      })
+    }
+  }
+})
+
 test.describe('the page not found screen', () => {
   for (const scheme of themes) {
     test(`is accessible in the ${scheme} theme`, async ({ page }) => {

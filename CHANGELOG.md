@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (A privacy page)
+- **A plain Privacy page at `/privacy`**, linked under the project list ("Your projects stay on this device. Privacy"): what is stored in the browser (projects, song files, theme), that nothing you enter leaves the device, no accounts, analytics, advertising or cookies (the host, Cloudflare, sees ordinary request details such as the internet address), that backup files contain the dancers' names, and how to keep or delete work. It must be updated by any change that sends data off the device. Tested (component, browser flow, accessibility scan in both themes and sizes, screenshots). Operations checklist: the privacy note is done. No saved data changed.
+
 ### Added (A page description and a link-preview image)
 - **Pasting formism.app into a chat or social post now shows a card**: the name, a one-line description and a 1200x630 picture (the three dots on indigo, "Formism" and "Formations, cast and music for dance directors."). The page also has a `description` for search results, a 160-character-or-less check, and Open Graph and Twitter tags. Nothing in the app or its saved data changed. Operations checklist row "Favicon, social image, page title and description" is done.
 

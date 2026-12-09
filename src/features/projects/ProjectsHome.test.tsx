@@ -42,6 +42,13 @@ beforeEach(() => {
 })
 
 describe('ProjectsHome', () => {
+  it('says projects stay on this device, with a link to the privacy page', async () => {
+    renderHome()
+    await screen.findByText(/No projects yet/)
+    expect(screen.getByText(/Your projects stay on this device/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
+  })
+
   it('shows an empty state with a way to create a project', async () => {
     renderHome()
     expect(await screen.findByText(/No projects yet/)).toBeInTheDocument()
