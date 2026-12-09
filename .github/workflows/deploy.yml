@@ -1,4 +1,4 @@
-﻿name: Deploy
+name: Deploy
 
 # Production goes live only from main, and only after the CI workflow finished green on that commit
 # (decision record 0035). A pull request from this repository gets a preview version with its own URL
@@ -39,7 +39,7 @@ jobs:
       - run: npm run build
 
       - name: Deploy to Cloudflare
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -101,7 +101,7 @@ jobs:
 
       - name: Upload a preview version
         id: upload
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
