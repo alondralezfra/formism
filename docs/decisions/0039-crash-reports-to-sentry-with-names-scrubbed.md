@@ -20,3 +20,8 @@ An error in a director's browser is visible only to that director. Until now, `E
 - **No source maps are uploaded**, so stack frames are minified names and line numbers. That is enough to tell what failed in a beta; readable traces need a Sentry auth token as a secret and an upload step, a later slice.
 - Adds the dependency `@sentry/browser` (covered by the audit workflow, 0022) and a CSP host.
 - Not done: alert rules and who is notified (set in Sentry), performance monitoring (stage 3), and errors in a service worker (none yet).
+
+## Update 2026-12-11: set up, and the location Sentry adds
+- The project `formism` (US region) exists, `SENTRY_DSN` is set, and a real error from formism.app was read back through the Sentry CLI.
+- **Sentry adds an approximate location (city and region) from the connection's IP address on its own servers**, after our code has built the report, so `scrubEvent` cannot remove it, and "Prevent Storing of IP Addresses" removes the address but keeps the location. The project therefore has an Advanced Data Scrubbing rule (`remove` on `user.geo.**`), and the next test event had an empty location. The rule is a Sentry setting, not code: if the project is recreated, add it again (the project's `relayPiiConfig`: `{"rules":{"remove_geo":{"type":"anything","redaction":{"method":"remove"}}},"applications":{"user.geo.**":["remove_geo"]}}`) and send a test error to check.
+- Still open: an alert rule for new issues, and the organization-level scrubbers (off; the project-level ones are on).

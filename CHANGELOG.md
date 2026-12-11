@@ -4,6 +4,10 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Changed (Docs: crash reports are live, and the hands-on checks done so far)
+- **Crash reports now reach Sentry from formism.app.** A real test error was read back: no user, IP address, cookies, query string or location. Sentry adds an approximate location on its own servers, so the project removes it with a data-scrubbing rule (recorded in decision 0039, with how to recreate it). The operations checklist marks error tracking Done; an alert rule for new issues and readable stack traces are still open.
+- **Hands-on checks the owner did on 2026-12-10 are recorded:** a real song (tempo estimate, playback, metronome), a real Bluetooth speaker through the delay calibration, an iPhone, airplane mode and the transition motion. Still to try: an iPad and an Android phone, a throttled-network run, and zoom to 200%. No app code or saved data changed.
+
 ### Fixed (Offline: no error when the browser gives no service worker registration)
 - Registering the offline worker assumed the browser always hands back a registration. Where it does not (Playwright's blocked-workers mode, which every browser test but the offline one uses), it threw "Cannot read properties of undefined (reading 'installing')" a moment after the page loaded, which failed the no-console-errors stage test in CI on a slow run. It now does nothing in that case. No saved data changed.
 
