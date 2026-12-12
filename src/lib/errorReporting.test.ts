@@ -18,7 +18,9 @@ vi.mock('@sentry/browser', () => {
 
 const fresh = async () => {
   vi.resetModules()
-  return import('./errorReporting')
+  const reporting = await import('./errorReporting')
+  await import('./scrubEvent') // loaded with the SDK in the app; ready here, so one tick is enough to wait for both
+  return reporting
 }
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 const event = (message: string) => ({ type: undefined, message, user: { email: 'x@y.z' } }) as ErrorEvent
