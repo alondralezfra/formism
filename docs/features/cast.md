@@ -7,7 +7,7 @@
 ### Dancers (on the Stage screen: `DancerPanel`)
 - Lists the dancers with a count in the heading. **Add** by name (Enter or Add; blank is ignored): a new dancer gets a starting spot in a loose row across the front, in every formation. They start in whatever part applies: with one part (the default) they're in it automatically; where several parts apply they **start with no part** (a gray dot, flagged until you pick).
 - **Rename** inline; **remove** with ✕ (removed from every formation and every assignment; clears the selection if selected).
-- Clicking a row selects the dancer (ringed on the stage); clicking again deselects.
+- Clicking a row selects the dancer (ringed on the stage); clicking more rows adds them (the stage moves and swaps the selected dancers together, see [stage.md](stage.md)); clicking a selected row again deselects it. Clicking into a name to edit it never deselects.
 - Each row's dot shows the dancer's **part at the formation being edited** (named for screen readers: the part's name, "No part" where a choice is missing, or "Everyone" where no part applies).
 
 ### Parts (`PartsEditor`)
@@ -32,7 +32,7 @@
 - With no dancers, it links back to the Stage tab to add some.
 
 ### On the stage
-- Each dot is filled with the dancer's part colour **for the section the stage is currently in** (it changes as you move to a formation in another section, or glide across a section boundary). Unassigned dancers are neutral gray. Initials switch between black and white for readability. The selected dancer gets a ring rather than a colour change, so their part stays visible.
+- Each dot is filled with the dancer's part colour **for the section the stage is currently in** (it changes as you move to a formation in another section, or glide across a section boundary). Unassigned dancers are neutral gray. Initials switch between black and white for readability. Selected dancers get a ring rather than a colour change, so their part stays visible.
 - A legend at the top right of the stage shows the current section and the parts that apply in it, with their colours. Where no part applies it shows a gray **Everyone** chip, matching the neutral dots.
 
 ## Not yet built

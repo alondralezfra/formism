@@ -4,6 +4,19 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Select several dancers, move them together, and swap two)
+- **Several dancers can be selected at once.** Tap a dot, then more dots: each selected dot is ringed (and its row in the Dancers list is highlighted). Tap a selected dot to take it out; tap empty stage to clear the selection.
+- **A selected group moves together.** Drag any selected dot and the others move the same distance; the dragged dot lands on the grid and the others move the same number of feet. A group stops at the stage edge as a whole, keeping its shape. Pressing a dot that was not selected adds it to the group.
+- **Drag a box on the stage floor to select everyone inside it** (it replaces the selection; on a phone, one finger on the floor). A press on the margin around the floor, or on the bars and panels, never starts a box.
+- **A "Swap positions" button appears when exactly two dancers are selected.** It trades their places in the current formation only (their travel into and out of it changes with it) and is one undo step.
+- Grid lines and labels no longer take clicks, so pressing on a grid line behaves like the floor next to it (it used to do nothing).
+- Decision record 0041. No saved data changed (the selection is screen state). Tested in unit tests (`moveGroup`, `swapPositions`, `dancersInRect`, the store, both hooks, the canvas) and in a real browser (`e2e/stage-selection.spec.ts`). Not yet tried by touch on a real phone.
+
+### Changed (Dots snap to whole feet)
+- **Dancers are placed on a grid line or halfway between (1 ft), not on the quarter (0.5 ft).** This applies to a dragged dot and to where a new dancer starts (the row across the front is now on whole feet). Positions saved earlier at 0.5 ft are left as they are. The snap is one constant, `SNAP_FEET`.
+- **The scrubber for crash reports no longer loads with the first screen** (it loads with the Sentry code, which was already on demand). The first-load file was within 0.1 kB of its 400 kB budget and the selection code tipped it over; it is now 399.9 kB, so the next change that adds code to the first screen will need to load it on demand too.
+- Removed: the one-dancer selection (`selectedDancerId`, `selectDancer`) and `moveDancer`, replaced by the list and `moveDancers`; their tests were rewritten for the list, not dropped.
+
 ### Added (Four stage-editing changes decided and written into the plan)
 - **Plan §8 now lists four stage-editing changes, decided with the owner and to be built together**: multi-select as the default (tap dots to add, tap empty stage to clear, a group moves together), a drag box inside the stage to select (a drag outside scrolls), a Swap button for exactly two selected dancers (this formation only), and snapping to 1 ft or a grid line instead of 0.5 ft. Not built yet; no code or saved data changed.
 

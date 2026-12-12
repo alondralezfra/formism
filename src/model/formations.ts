@@ -1,4 +1,6 @@
-import type { Formation, Point } from './types'
+import type { Formation, Id, Point } from './types'
+
+type Positions = Formation['positions']
 
 /** Keep a point inside the stage boundaries. */
 export function clampToStage(p: Point, width: number, depth: number): Point {
@@ -8,13 +10,55 @@ export function clampToStage(p: Point, width: number, depth: number): Point {
   }
 }
 
+/**
+ * Dancers are placed on whole feet: on a grid line (the grid is drawn every 2 ft) or halfway between,
+ * nothing finer. One value, used by dragging and by where a new dancer goes.
+ */
+export const SNAP_FEET = 1
+
+export const snapToGrid = (v: number): number => Math.round(v / SNAP_FEET) * SNAP_FEET
+
+/**
+ * Move some dancers by the same amount. The group stops at the stage edge as a whole (the move is cut
+ * back so the dancer nearest the edge reaches it), so the shape of the group is kept.
+ * Dancers with no position are ignored; returns `positions` itself when nothing changes.
+ */
+export function moveGroup(positions: Positions, ids: Id[], delta: Point, width: number, depth: number): Positions {
+  const moving = ids.filter((id) => positions[id])
+  if (moving.length === 0) return positions
+  const xs = moving.map((id) => positions[id].x)
+  const ys = moving.map((id) => positions[id].y)
+  const dx = Math.min(Math.max(delta.x, -Math.min(...xs)), width - Math.max(...xs))
+  const dy = Math.min(Math.max(delta.y, -Math.min(...ys)), depth - Math.max(...ys))
+  if (dx === 0 && dy === 0) return positions
+  const out = { ...positions }
+  for (const id of moving) out[id] = { x: positions[id].x + dx, y: positions[id].y + dy }
+  return out
+}
+
+/** Two dancers trade places. Returns `positions` itself when either has no spot or they are the same dancer. */
+export function swapPositions(positions: Positions, a: Id, b: Id): Positions {
+  if (a === b || !positions[a] || !positions[b]) return positions
+  return { ...positions, [a]: positions[b], [b]: positions[a] }
+}
+
+/** The dancers standing inside a box (edges count), whichever corner it was dragged from. */
+export function dancersInRect(positions: Positions, rect: { x1: number; y1: number; x2: number; y2: number }): Id[] {
+  const [left, right] = [Math.min(rect.x1, rect.x2), Math.max(rect.x1, rect.x2)]
+  const [top, bottom] = [Math.min(rect.y1, rect.y2), Math.max(rect.y1, rect.y2)]
+  return Object.keys(positions).filter((id) => {
+    const p = positions[id]
+    return p.x >= left && p.x <= right && p.y >= top && p.y <= bottom
+  })
+}
+
 /** Pick a starting spot for a newly added dancer: a loose row across the front. */
 export function defaultSpot(index: number, width: number, depth: number): Point {
   const perRow = 8
   const row = Math.floor(index / perRow)
   const col = index % perRow
   const spacing = width / (perRow + 1)
-  return clampToStage({ x: spacing * (col + 1), y: depth - 3 - row * 3 }, width, depth)
+  return clampToStage({ x: snapToGrid(spacing * (col + 1)), y: snapToGrid(depth - 3 - row * 3) }, width, depth)
 }
 
 /**

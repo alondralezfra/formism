@@ -12,8 +12,8 @@ import {
   waitForSaved,
 } from './helpers'
 
-// Where the first dancer added is placed (see defaultSpot): x = 40/9 ft, y = 21 ft.
-const FIRST_SPOT = { x: 40 / 9, y: 21 }
+// Where the first dancer added is placed (see defaultSpot, which rounds to whole feet): x = 4 ft, y = 21 ft.
+const FIRST_SPOT = { x: 4, y: 21 }
 
 test.describe('navigation', () => {
   test('switches between Stage and Cast & Parts without losing anything', async ({ page }) => {

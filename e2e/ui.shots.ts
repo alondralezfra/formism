@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
-import { addDancer, addLink, addNote, beatsWav, chooseFile, createProject, goToCast, goToOverview, goToResources, goToSong, goToStage, waitForSaved } from './helpers'
+import { addDancer, addLink, addNote, beatsWav, chooseFile, createProject, goToCast, goToOverview, goToResources, goToSong, goToStage, stagePixel, waitForSaved } from './helpers'
 
 // Not a test of the app: photographs the main screens so they can be looked at (docs/components.md, "How the app
 // looks"; the ui-styling skill in .claude/skills). Run `npm run screenshots`. The pictures are whole pages, named
@@ -39,6 +39,15 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('link', { name: /Untitled dance/ }).click()
       await expect(page.getByLabel('Formation name')).toBeVisible()
       await shoot('stage')
+      // Two dancers selected: their rings and the Swap button (the new dancers start in a row at x = 4, 9 and 13 ft).
+      for (const x of [4, 9]) {
+        const dot = await stagePixel(page, { x, y: 21 })
+        await page.mouse.click(dot.x, dot.y)
+      }
+      await expect(page.getByRole('button', { name: 'Swap positions' })).toBeVisible()
+      await shoot('stage-selected')
+      const empty = await stagePixel(page, { x: 20, y: 4 })
+      await page.mouse.click(empty.x, empty.y)
       // Where the dancer panel is a drawer (a button opens it) rather than a sidebar:
       const drawers = await page.getByRole('button', { name: 'Dancers', exact: true }).isVisible()
       if (drawers) {

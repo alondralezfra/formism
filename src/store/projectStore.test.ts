@@ -89,14 +89,45 @@ describe('edge cases', () => {
     expect(state().formations.map((f) => f.name)).toEqual(['Formation 1', 'Finale'])
   })
 
-  it('moving a dancer only changes the formation asked for', () => {
+  it('moving dancers only changes the formation asked for', () => {
     state().addDancer('Maya')
     const a = state().formations[0]
     const b = state().addFormation(a.id)
     const dancer = state().dancers[0].id
-    state().moveDancer(b, dancer, { x: 5, y: 5 })
-    expect(state().formations[0].positions[dancer]).toEqual(a.positions[dancer])
-    expect(state().formations[1].positions[dancer]).toEqual({ x: 5, y: 5 })
+    const start = a.positions[dancer]
+    state().moveDancers(b, [dancer], { x: 2, y: -3 })
+    expect(state().formations[0].positions[dancer]).toEqual(start)
+    expect(state().formations[1].positions[dancer]).toEqual({ x: start.x + 2, y: start.y - 3 })
+  })
+
+  it('moves several dancers together by the same amount and leaves the others', () => {
+    for (const name of ['Maya', 'Jo', 'Lee']) state().addDancer(name)
+    const f = state().formations[0]
+    const [maya, jo, lee] = state().dancers.map((d) => d.id)
+    state().moveDancers(f.id, [maya, jo], { x: 0, y: -4 })
+    const after = state().formations[0].positions
+    expect(after[maya]).toEqual({ x: f.positions[maya].x, y: f.positions[maya].y - 4 })
+    expect(after[jo]).toEqual({ x: f.positions[jo].x, y: f.positions[jo].y - 4 })
+    expect(after[lee]).toEqual(f.positions[lee])
+  })
+
+  it('swaps two dancers in one formation only, so their travel changes into and out of it', () => {
+    state().addDancer('Maya')
+    state().addDancer('Jo')
+    const a = state().formations[0]
+    const b = state().addFormation(a.id)
+    const [maya, jo] = state().dancers.map((d) => d.id)
+    state().swapDancers(b, maya, jo)
+    expect(state().formations[1].positions[maya]).toEqual(a.positions[jo])
+    expect(state().formations[1].positions[jo]).toEqual(a.positions[maya])
+    expect(state().formations[0].positions).toEqual(a.positions)
+  })
+
+  it('a swap with a dancer who is not in the formation changes nothing', () => {
+    state().addDancer('Maya')
+    const before = state().formations
+    state().swapDancers(before[0].id, state().dancers[0].id, 'ghost')
+    expect(state().formations).toEqual(before)
   })
 
   it('removes a formation by id and leaves the rest in order', () => {
@@ -175,8 +206,10 @@ describe('formations', () => {
   it('keeps moved dancers inside the stage', () => {
     state().addDancer('Maya')
     const f = state().formations[0]
-    state().moveDancer(f.id, state().dancers[0].id, { x: -50, y: 999 })
+    state().moveDancers(f.id, [state().dancers[0].id], { x: -50, y: 999 })
     const p = state().formations[0].positions[state().dancers[0].id]
+    const spot = f.positions[state().dancers[0].id]
     expect(p).toEqual({ x: 0, y: state().stage.depth })
+    expect(spot.x).toBeGreaterThan(0) // it started inside, and the move was cut back to the edge
   })
 })

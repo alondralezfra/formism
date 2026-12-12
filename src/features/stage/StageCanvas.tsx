@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
-import { Layer, Stage } from 'react-konva'
+import { Layer, Rect, Stage } from 'react-konva'
 import type Konva from 'konva'
+import { Button } from '../../components/ui/Button'
 import { readableOn } from '../../lib/color'
 import { snapToDevice } from '../../lib/devicePixels'
 import { useDevicePixelRatio } from '../../lib/useDevicePixelRatio'
@@ -15,15 +16,14 @@ import { playheadClock, useTransport } from '../../store/transport'
 import { DancerDot } from './DancerDot'
 import { StageFloor } from './StageFloor'
 import { fitStage } from './stageLayout'
+import { useBoxSelect } from './useBoxSelect'
 import { useDotMotion } from './useDotMotion'
+import { useGroupDrag } from './useGroupDrag'
 import { usePlayhead } from './usePlayhead'
 
-/** Dancer positions snap to this many feet when dropped. */
-const SNAP_FEET = 0.5
 /** Dot diameter in feet. Kept below the grid spacing (2 ft) so a dot always fits in a grid square. */
 const DOT_FEET = 1.2
 
-const snap = (v: number) => Math.round(v / SNAP_FEET) * SNAP_FEET
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
 
 /**
@@ -40,6 +40,7 @@ export function StageCanvas() {
   const dpr = useDevicePixelRatio()
   const stageRef = useRef<Konva.Stage>(null)
   const dancerLayerRef = useRef<Konva.Layer>(null)
+  const boxRef = useRef<Konva.Rect>(null)
   // Konva reads the pixel ratio once, when a layer is created. After browser zoom (which changes it)
   // the layers would keep their old resolution and the browser would stretch them: blurry text and lines.
   useLayoutEffect(() => {
@@ -54,14 +55,15 @@ export function StageCanvas() {
   const parts = useProject((s) => s.parts)
   const sections = useProject((s) => s.sections)
   const assignments = useProject((s) => s.assignments)
-  const moveDancer = useProject((s) => s.moveDancer)
-  const selectedDancerId = useUi((s) => s.selectedDancerId)
-  const selectDancer = useUi((s) => s.selectDancer)
+  const moveDancers = useProject((s) => s.moveDancers)
+  const swapDancers = useProject((s) => s.swapDancers)
+  const selectedDancerIds = useUi((s) => s.selectedDancerIds)
+  const toggleDancer = useUi((s) => s.toggleDancer)
   const formation = useCurrentFormation()
 
   // Pixels per foot, chosen so the whole stage fits in the available space.
   const layout = fitStage(size, stage, dpr)
-  const { scale, stageW, stageH, originX, originY } = layout
+  const { scale, originX, originY } = layout
 
   // Dots are drawn on whole device pixels so their edges and text stay sharp.
   const toDotPx = (x: number, y: number) => ({
@@ -76,15 +78,27 @@ export function StageCanvas() {
   const playing = useTransport((s) => s.playing)
   const selectionSource = useUi((s) => s.selectionSource)
   const registerDot = useDotMotion({ clock, formations, toDotPx, layerRef: dancerLayerRef })
+  // The canvas node of each dot, so the dots of a selected group can follow the one being dragged.
+  const dotNodes = useRef(new Map<Id, Konva.Group>())
+  const handleNode = useCallback(
+    (id: Id, node: Konva.Group | null) => {
+      registerDot(id, node)
+      if (node) dotNodes.current.set(id, node)
+      else dotNodes.current.delete(id)
+    },
+    [registerDot],
+  )
   const { settle } = usePlayhead(clock, formations, formation, {
     frozen: playing,
     followedPlayhead: selectionSource === 'playhead',
   })
-  // Grabbing a dot stops the song and settles on the selected formation, so the dot you move is in that formation.
-  const handleDragStart = useCallback(() => {
+  // Grabbing a dot (or swapping) stops the song and settles on the selected formation, so what you change is in that formation.
+  const handleGrab = useCallback(() => {
     useTransport.getState().pause()
     settle()
   }, [settle])
+  const drag = useGroupDrag({ layout, dpr, formation, stage, nodes: dotNodes, onGrab: handleGrab, moveDancers })
+  const box = useBoxSelect({ layout, formations, clock, boxRef })
 
   // React only learns which section the playhead is in (that decides the dot
   // colours), so it re-renders when a glide crosses a section boundary, not every frame.
@@ -114,37 +128,9 @@ export function StageCanvas() {
   const radius = snapToDevice((DOT_FEET / 2) * scale, dpr)
   const labelSize = Math.round(clamp(scale * 0.55, 8, 12))
 
-  // Stable handlers, so memoised dots are not re-rendered by unrelated changes.
-  const handleDragMove = useCallback(
-    (e: Konva.KonvaEventObject<DragEvent>) => {
-      // Keep the dot on the stage while dragging.
-      const node = e.target
-      node.x(clamp(node.x(), originX, originX + stageW))
-      node.y(clamp(node.y(), originY, originY + stageH))
-    },
-    [originX, originY, stageW, stageH],
-  )
-
-  const handleDragEnd = useCallback(
-    (dancerId: Id, e: Konva.KonvaEventObject<DragEvent>) => {
-      const node = e.target
-      const snapped = { x: snap((node.x() - originX) / scale), y: snap((node.y() - originY) / scale) }
-      // Move the node to the snapped spot right away (the store update may not
-      // trigger a re-render if the snapped spot is unchanged).
-      node.position({
-        x: snapToDevice(originX + snapped.x * scale, dpr),
-        y: snapToDevice(originY + snapped.y * scale, dpr),
-      })
-      moveDancer(formation.id, dancerId, snapped)
-    },
-    [originX, originY, scale, dpr, formation.id, moveDancer],
-  )
-
-  const clearSelectionOnEmpty = (e: Konva.KonvaEventObject<Event>) => {
-    if (e.target === e.target.getStage() || e.target.name() === 'floor') {
-      selectDancer(null)
-    }
-  }
+  // The selected dancers who are still in the project (an id can outlive a removed dancer).
+  const selected = useMemo(() => new Set(selectedDancerIds.filter((id) => dancers.some((d) => d.id === id))), [selectedDancerIds, dancers])
+  const pair = selected.size === 2 ? [...selected] : null
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden">
@@ -153,8 +139,13 @@ export function StageCanvas() {
           ref={stageRef}
           width={size.width}
           height={size.height}
-          onMouseDown={clearSelectionOnEmpty}
-          onTouchStart={clearSelectionOnEmpty}
+          onMouseDown={box.onPointerDown}
+          onTouchStart={box.onPointerDown}
+          onMouseMove={box.onPointerMove}
+          onTouchMove={box.onPointerMove}
+          onMouseUp={box.onPointerEnd}
+          onTouchEnd={box.onPointerEnd}
+          onMouseLeave={box.onPointerEnd}
         >
           <StageFloor layout={layout} stage={stage} theme={theme} dpr={dpr} />
 
@@ -174,16 +165,18 @@ export function StageCanvas() {
                   labelSize={labelSize}
                   fill={look.fill}
                   textColor={look.textColor}
-                  selected={d.id === selectedDancerId}
+                  selected={selected.has(d.id)}
                   theme={theme}
-                  onNode={registerDot}
-                  onSelect={selectDancer}
-                  onDragStart={handleDragStart}
-                  onDragMove={handleDragMove}
-                  onDragEnd={handleDragEnd}
+                  onNode={handleNode}
+                  onToggle={toggleDancer}
+                  onDragStart={drag.onDragStart}
+                  onDragMove={drag.onDragMove}
+                  onDragEnd={drag.onDragEnd}
                 />
               )
             })}
+            {/* The box drawn while dragging on the floor, above the dots; moved directly on the canvas (useBoxSelect). */}
+            <Rect ref={boxRef} visible={false} listening={false} stroke={theme.dotSelected} strokeWidth={1.5} dash={[6, 4]} />
           </Layer>
         </Stage>
       )}
@@ -193,6 +186,17 @@ export function StageCanvas() {
             Add dancers in the left panel to place them on stage.
           </p>
         </div>
+      )}
+      {pair && (
+        <Button
+          className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2"
+          onClick={() => {
+            handleGrab()
+            swapDancers(formation.id, pair[0], pair[1])
+          }}
+        >
+          Swap positions
+        </Button>
       )}
     </div>
   )

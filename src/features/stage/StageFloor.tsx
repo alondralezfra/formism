@@ -36,6 +36,7 @@ export const StageFloor = memo(function StageFloor({ layout, stage, theme, dpr }
         stroke={isCenter ? theme.gridCenter : theme.grid}
         strokeWidth={width}
         dash={isCenter ? [6, 4] : undefined}
+        listening={false}
       />,
     )
   }
@@ -47,6 +48,7 @@ export const StageFloor = memo(function StageFloor({ layout, stage, theme, dpr }
         points={[originX, py, originX + stageW, py]}
         stroke={theme.grid}
         strokeWidth={gridStroke}
+        listening={false}
       />,
     )
   }
@@ -62,6 +64,7 @@ export const StageFloor = memo(function StageFloor({ layout, stage, theme, dpr }
         fontSize={12}
         fill={theme.label}
         letterSpacing={2}
+        listening={false}
       />
       <Rect
         name="floor"
@@ -84,6 +87,7 @@ export const StageFloor = memo(function StageFloor({ layout, stage, theme, dpr }
         fontSize={12}
         fill={theme.label}
         letterSpacing={2}
+        listening={false}
       />
     </Layer>
   )

@@ -1,6 +1,6 @@
 # Architecture
 
-*Last verified against the code: 2026-11-13.* Rules marked **(enforced)** are checked by `src/architecture.test.ts`; breaking one fails `npm run verify`.
+*Last verified against the code: 2026-12-11.* Rules marked **(enforced)** are checked by `src/architecture.test.ts`; breaking one fails `npm run verify`.
 
 ## Stack
 
@@ -45,7 +45,7 @@ src/
   store/          Zustand stores, composed from slices.
     projectStore.ts  the open project: session / project / roster / formation / parts / resources / notes / history slices
     history.ts       records every document change for undo (watches the store, like autosave)
-    uiStore.ts       selections (not saved)
+    uiStore.ts       selections: the selected dancers (a list), the current formation (not saved)
     layoutStore.ts   which panels are open (dancers, notes, formation bar; remembered per device, not in the project)
     speakerStore.ts  how late this device's speaker is (remembered per device); calibrationStore.ts is the tap-along measurement
     transport.ts     playing the song: the shared playhead (a count outside React), the player and metronome, play/pause/seek, Mark (tap-to-snap takes), speaker delay

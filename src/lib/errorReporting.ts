@@ -1,9 +1,8 @@
-import { createLimiter, scrubEvent } from './scrubEvent'
-
 // Crash reports to Sentry (decisions/0039). Off unless the production build was given a DSN
 // (`VITE_SENTRY_DSN`, a public address, not a secret), so development, tests, CI and pull request
 // previews never send anything. The SDK is fetched only when it is on, after the first screen, and
-// is set up to send nothing beyond what `scrubEvent` allows. Keep `PrivacyPage` true if this changes.
+// is set up to send nothing beyond what `scrubEvent` allows (loaded with it, so it stays out of the first-load file,
+// decisions/0037). Keep `PrivacyPage` true if this changes.
 
 type Sentry = typeof import('@sentry/browser')
 
@@ -17,9 +16,9 @@ export const errorReportingEnabled = (dsn: string | undefined = import.meta.env.
 /** Starts reporting, if this build has a DSN. Safe to call more than once. */
 export function startErrorReporting(dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN, release: string | undefined = import.meta.env.VITE_RELEASE) {
   if (!dsn || ready) return
-  const allow = createLimiter(MAX_REPORTS_PER_PAGE_LOAD)
-  ready = import('@sentry/browser')
-    .then((sentry) => {
+  ready = Promise.all([import('@sentry/browser'), import('./scrubEvent')])
+    .then(([sentry, { createLimiter, scrubEvent }]) => {
+      const allow = createLimiter(MAX_REPORTS_PER_PAGE_LOAD)
       sentry.init({
         dsn,
         release,
