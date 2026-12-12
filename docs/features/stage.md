@@ -34,7 +34,7 @@
 
 ## Not yet built
 
-Notes filtered by the selected dancer's part, and adding a note from the stage at the playhead. A "show only Part X" filter, multi-select, formation tools (align, mirror, presets). See the plan, build-order steps 2–3.
+Notes filtered by the selected dancer's part, and adding a note from the stage at the playhead. A "show only Part X" filter, formation tools (align, mirror, presets). See the plan, build-order steps 2–3. Planned stage-editing changes (multi-select, drag-box select, swapping two dancers, coarser snapping) are listed in the plan, section 8, "Stage editing enhancements".
 
 ## Tests
 

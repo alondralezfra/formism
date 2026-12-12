@@ -296,6 +296,15 @@ None of these is decided or scheduled. Each needs its questions answered (with t
    - One formation per page, with its **counts** and its **notes** on the same page.
    - To crack down: made in the browser (no server), so it works offline and nothing leaves the device. Questions: which library or the browser's own print-to-PDF (a print stylesheet is the lightest, but the stage is a canvas); page size and orientation (letter or A4, landscape); what each page shows (stage drawing with dancer names or numbers, formation name, set and count, transition counts, the notes that apply at that point, a legend of part colours); light colours that print well in black and white; whether Simple projects (#1) produce the same PDF without counts; whether the movement arrows (#2) appear; a size limit for long dances. Decide whether it is a button on the Stage tab or in the project menu next to Export.
 
+### Stage editing enhancements (added 2026-12-11)
+
+*Decided with the owner 2026-12-11; to be built together in one branch (they are small and all change `features/stage/` and its doc). No saved data change. Today `uiStore` holds one selected dancer id, so the selection becomes a list.*
+
+1. **Selecting several dancers is the default.** Tapping a dot adds it to the selection and every selected dot gets a border; tapping a selected dot again removes it; tapping empty stage clears the selection. Dragging one selected dot moves all of them by the same offset (the same number of grid steps in the same direction), keeping their spacing. *Assumptions, not yet confirmed:* the group stops at the stage edge as a whole (shape kept); the Cast and Notes panels follow the most recently selected dancer; the selection is kept when the formation changes.
+2. **Dragging inside the stage selects with a box; dragging outside the stage scrolls the page.** Dancers inside the box become the selection (assumed: it replaces the current one). A drag that starts on a dot still moves it. This must work with touch, and keep the canvas at 60 fps with 100 dancers (decision 0014).
+3. **A Swap button appears when exactly two dancers are selected and exchanges their positions in this formation only.** Their travel into and out of this formation changes with it (the straight lines are recomputed from the new positions, so no other formation is touched). One undo step (decision 0012).
+4. **Dots snap to 1 ft (halfway between grid lines, which are 2 ft apart) or on a line, nothing finer**, for a dragged dot and for a newly added dancer. Positions already saved at 0.5 ft are left alone (no migration; the owner is the only user). The snap size is one named constant.
+
 ---
 
 ## 9. Open Questions
