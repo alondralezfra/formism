@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Four stage-editing changes decided and written into the plan)
+- **Plan §8 now lists four stage-editing changes, decided with the owner and to be built together**: multi-select as the default (tap dots to add, tap empty stage to clear, a group moves together), a drag box inside the stage to select (a drag outside scrolls), a Swap button for exactly two selected dancers (this formation only), and snapping to 1 ft or a grid line instead of 0.5 ft. Not built yet; no code or saved data changed.
+
 ### Changed (Docs: crash reports are live, and the hands-on checks done so far)
 - **Crash reports now reach Sentry from formism.app.** A real test error was read back: no user, IP address, cookies, query string or location. Sentry adds an approximate location on its own servers, so the project removes it with a data-scrubbing rule (recorded in decision 0039, with how to recreate it). The operations checklist marks error tracking Done; an alert rule for new issues and readable stack traces are still open.
 - **Hands-on checks the owner did on 2026-12-10 are recorded:** a real song (tempo estimate, playback, metronome), a real Bluetooth speaker through the delay calibration, an iPhone, airplane mode and the transition motion. Still to try: an iPad and an Android phone, a throttled-network run, and zoom to 200%. No app code or saved data changed.
