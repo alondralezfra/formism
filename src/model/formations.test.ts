@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { clampToStage, defaultSpot, formationIndexAt, moveFormation, normalizeCounts } from './formations'
+import {
+  SNAP_FEET,
+  clampToStage,
+  dancersInRect,
+  defaultSpot,
+  formationIndexAt,
+  moveFormation,
+  moveGroup,
+  normalizeCounts,
+  snapToGrid,
+  swapPositions,
+} from './formations'
 import type { Formation } from './types'
 
 const f = (id: string, count: number): Formation => ({
@@ -127,5 +138,79 @@ describe('formationIndexAt', () => {
       expect(list[i].count <= count || i === 0).toBe(true)
       if (list[i + 1]) expect(list[i + 1].count > count).toBe(true)
     }
+  })
+})
+
+describe('snapping to the grid', () => {
+  it('snaps to whole feet: on a grid line (2 ft apart) or halfway between, nothing finer', () => {
+    expect(SNAP_FEET).toBe(1)
+    expect(snapToGrid(3.4)).toBe(3)
+    expect(snapToGrid(3.5)).toBe(4)
+    expect(snapToGrid(0.49)).toBe(0)
+    expect(snapToGrid(-0.6)).toBe(-1)
+  })
+
+  it('puts a new dancer on a whole foot, so it is on a line or halfway between', () => {
+    for (let i = 0; i < 30; i++) {
+      const p = defaultSpot(i, 40, 24)
+      expect(Number.isInteger(p.x)).toBe(true)
+      expect(Number.isInteger(p.y)).toBe(true)
+    }
+  })
+})
+
+describe('moveGroup', () => {
+  const at = { a: { x: 10, y: 10 }, b: { x: 14, y: 12 }, c: { x: 30, y: 5 } }
+
+  it('moves only the chosen dancers, all by the same amount', () => {
+    const out = moveGroup(at, ['a', 'b'], { x: 2, y: -1 }, 40, 24)
+    expect(out.a).toEqual({ x: 12, y: 9 })
+    expect(out.b).toEqual({ x: 16, y: 11 })
+    expect(out.c).toBe(at.c)
+  })
+
+  it('stops the whole group at the stage edge, so its shape is kept', () => {
+    // b is 6 ft from the right edge when a is at 34: the group can move only 6 more.
+    const out = moveGroup({ a: { x: 30, y: 10 }, b: { x: 38, y: 10 } }, ['a', 'b'], { x: 10, y: 0 }, 40, 24)
+    expect(out.a).toEqual({ x: 32, y: 10 })
+    expect(out.b).toEqual({ x: 40, y: 10 })
+    const left = moveGroup({ a: { x: 3, y: 1 }, b: { x: 9, y: 6 } }, ['a', 'b'], { x: -10, y: -10 }, 40, 24)
+    expect(left.a).toEqual({ x: 0, y: 0 })
+    expect(left.b).toEqual({ x: 6, y: 5 })
+  })
+
+  it('ignores ids that have no position, and changes nothing for an empty or zero move', () => {
+    expect(moveGroup(at, ['ghost'], { x: 5, y: 5 }, 40, 24)).toEqual(at)
+    expect(moveGroup(at, [], { x: 5, y: 5 }, 40, 24)).toBe(at)
+    expect(moveGroup(at, ['a'], { x: 0, y: 0 }, 40, 24)).toBe(at)
+  })
+})
+
+describe('swapPositions', () => {
+  it('exchanges two dancers\' spots and leaves everyone else alone', () => {
+    const at = { a: { x: 1, y: 2 }, b: { x: 3, y: 4 }, c: { x: 5, y: 6 } }
+    const out = swapPositions(at, 'a', 'b')
+    expect(out).toEqual({ a: { x: 3, y: 4 }, b: { x: 1, y: 2 }, c: { x: 5, y: 6 } })
+    expect(at.a).toEqual({ x: 1, y: 2 }) // the original is not changed
+  })
+
+  it('does nothing when either dancer has no spot, or both are the same dancer', () => {
+    const at = { a: { x: 1, y: 2 }, b: { x: 3, y: 4 } }
+    expect(swapPositions(at, 'a', 'ghost')).toBe(at)
+    expect(swapPositions(at, 'a', 'a')).toBe(at)
+  })
+})
+
+describe('dancersInRect', () => {
+  const at = { a: { x: 5, y: 5 }, b: { x: 10, y: 10 }, c: { x: 20, y: 20 } }
+
+  it('lists the dancers inside the box, whichever corner it was dragged from', () => {
+    expect(dancersInRect(at, { x1: 0, y1: 0, x2: 12, y2: 12 })).toEqual(['a', 'b'])
+    expect(dancersInRect(at, { x1: 12, y1: 12, x2: 0, y2: 0 })).toEqual(['a', 'b'])
+  })
+
+  it('counts a dancer exactly on the edge, and returns nothing for an empty box', () => {
+    expect(dancersInRect(at, { x1: 5, y1: 5, x2: 10, y2: 10 })).toEqual(['a', 'b'])
+    expect(dancersInRect(at, { x1: 30, y1: 30, x2: 35, y2: 35 })).toEqual([])
   })
 })

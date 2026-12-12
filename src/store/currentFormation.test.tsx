@@ -41,10 +41,10 @@ describe('useCurrentFormation', () => {
 
 describe('uiStore', () => {
   it('reset clears selections', () => {
-    useUi.getState().selectDancer('d')
+    useUi.getState().toggleDancer('d')
     useUi.getState().selectFormation('f')
     useUi.getState().reset()
-    expect(useUi.getState().selectedDancerId).toBeNull()
+    expect(useUi.getState().selectedDancerIds).toEqual([])
     expect(useUi.getState().currentFormationId).toBeNull()
   })
 })

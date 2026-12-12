@@ -49,16 +49,31 @@ describe('DancerPanel', () => {
     expect(names()).toEqual(['Maya L'])
   })
 
-  it('selects a dancer on click and deselects on a second click', async () => {
+  it('selects dancers on click, several at once, and deselects one on a second click', async () => {
     useProject.getState().addDancer('Maya')
     const id = useProject.getState().dancers[0].id
     const user = userEvent.setup()
     render(<DancerPanel />)
 
     await user.click(screen.getByRole('listitem'))
-    expect(useUi.getState().selectedDancerId).toBe(id)
+    expect(useUi.getState().selectedDancerIds).toEqual([id])
     await user.click(screen.getByRole('listitem'))
-    expect(useUi.getState().selectedDancerId).toBeNull()
+    expect(useUi.getState().selectedDancerIds).toEqual([])
+  })
+
+  it('keeps earlier dancers selected when another is clicked, and clicking a name to edit it does not deselect', async () => {
+    useProject.getState().addDancer('Maya')
+    useProject.getState().addDancer('Jordan')
+    const [maya, jordan] = useProject.getState().dancers
+    const user = userEvent.setup()
+    render(<DancerPanel />)
+
+    const rows = screen.getAllByRole('listitem')
+    await user.click(rows[0])
+    await user.click(rows[1])
+    expect(useUi.getState().selectedDancerIds).toEqual([maya.id, jordan.id])
+    await user.click(screen.getAllByLabelText('Dancer name')[0]) // about to type a new name
+    expect(useUi.getState().selectedDancerIds).toEqual([maya.id, jordan.id])
   })
 
   it('with only one part, every dancer is shown in it automatically', () => {
@@ -95,24 +110,24 @@ describe('DancerPanel', () => {
     useProject.getState().addDancer('Maya')
     useProject.getState().addDancer('Jordan')
     const maya = useProject.getState().dancers[0]
-    useUi.getState().selectDancer(maya.id)
+    useUi.getState().toggleDancer(maya.id)
     const user = userEvent.setup()
     render(<DancerPanel />)
 
     await user.click(screen.getByRole('button', { name: 'Remove Maya' }))
     expect(names()).toEqual(['Jordan'])
-    expect(useUi.getState().selectedDancerId).toBeNull()
+    expect(useUi.getState().selectedDancerIds).toEqual([])
   })
 
   it('removing another dancer keeps the current selection', async () => {
     useProject.getState().addDancer('Maya')
     useProject.getState().addDancer('Jordan')
     const [maya] = useProject.getState().dancers
-    useUi.getState().selectDancer(maya.id)
+    useUi.getState().toggleDancer(maya.id)
     const user = userEvent.setup()
     render(<DancerPanel />)
 
     await user.click(screen.getByRole('button', { name: 'Remove Jordan' }))
-    expect(useUi.getState().selectedDancerId).toBe(maya.id)
+    expect(useUi.getState().selectedDancerIds).toEqual([maya.id])
   })
 })

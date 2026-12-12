@@ -8,20 +8,30 @@ import type { Id } from '../model/types'
 type SelectionSource = 'user' | 'playhead'
 
 interface UiState {
-  selectedDancerId: Id | null
+  /** The selected dancers, in the order they were selected (the last one is the most recent). */
+  selectedDancerIds: Id[]
   currentFormationId: Id | null
   /** The stage previews a formation the person steps to; it must not do that when the playhead moved the selection. */
   selectionSource: SelectionSource
-  selectDancer: (id: Id | null) => void
+  /** Adds the dancer to the selection, or takes them out if they are already in it. */
+  toggleDancer: (id: Id) => void
+  /** Replaces the whole selection (a box drawn on the stage). */
+  selectDancers: (ids: Id[]) => void
+  clearSelection: () => void
   selectFormation: (id: Id, source?: SelectionSource) => void
   reset: () => void
 }
 
 export const useUi = create<UiState>()((set) => ({
-  selectedDancerId: null,
+  selectedDancerIds: [],
   currentFormationId: null,
   selectionSource: 'user',
-  selectDancer: (id) => set({ selectedDancerId: id }),
+  toggleDancer: (id) =>
+    set((s) => ({
+      selectedDancerIds: s.selectedDancerIds.includes(id) ? s.selectedDancerIds.filter((x) => x !== id) : [...s.selectedDancerIds, id],
+    })),
+  selectDancers: (ids) => set({ selectedDancerIds: [...new Set(ids)] }),
+  clearSelection: () => set((s) => (s.selectedDancerIds.length === 0 ? s : { selectedDancerIds: [] })),
   selectFormation: (id, source = 'user') => set({ currentFormationId: id, selectionSource: source }),
-  reset: () => set({ selectedDancerId: null, currentFormationId: null, selectionSource: 'user' }),
+  reset: () => set({ selectedDancerIds: [], currentFormationId: null, selectionSource: 'user' }),
 }))

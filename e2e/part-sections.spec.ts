@@ -12,7 +12,7 @@ import {
   waitForSaved,
 } from './helpers'
 
-const FIRST_SPOT = { x: 40 / 9, y: 21 }
+const FIRST_SPOT = { x: 4, y: 21 }
 const status = (page: Page) => page.getByRole('status').filter({ hasText: /assignment|Everyone/ })
 
 /** Sections Intro, Chorus 1, Verse, Chorus 2 (starting at counts 0, 16, 32, 48) and parts Everyone, Floor, Standing. */

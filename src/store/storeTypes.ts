@@ -64,7 +64,10 @@ export interface FormationSlice {
    */
   placeFormation: (id: Id, count: number) => void
   setFormationTransition: (id: Id, counts: number) => void
-  moveDancer: (formationId: Id, dancerId: Id, p: Point) => void
+  /** Moves the dancers by the same amount in one formation; the group stops at the stage edge as a whole. */
+  moveDancers: (formationId: Id, dancerIds: Id[], delta: Point) => void
+  /** Two dancers trade places in one formation; their travel into and out of it changes with it. */
+  swapDancers: (formationId: Id, a: Id, b: Id) => void
 }
 
 export interface PartsSlice {

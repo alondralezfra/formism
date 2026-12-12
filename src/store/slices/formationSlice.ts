@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand'
-import { clampToStage, moveFormation, normalizeCounts } from '../../model/formations'
+import { moveFormation, moveGroup, normalizeCounts, swapPositions } from '../../model/formations'
 import { newId } from '../../model/project'
 import { COUNTS_PER_SET } from '../../model/tempo'
 import { placeFormationAt } from '../../model/tapSnap'
@@ -62,18 +62,21 @@ export const createFormationSlice: StateCreator<ProjectStore, [], [], FormationS
       ),
     })),
 
-  moveDancer: (formationId, dancerId, p) =>
+  moveDancers: (formationId, dancerIds, delta) =>
     set((s) => ({
-      formations: s.formations.map((f) =>
-        f.id === formationId
-          ? {
-              ...f,
-              positions: {
-                ...f.positions,
-                [dancerId]: clampToStage(p, s.stage.width, s.stage.depth),
-              },
-            }
-          : f,
-      ),
+      formations: s.formations.map((f) => {
+        if (f.id !== formationId) return f
+        const positions = moveGroup(f.positions, dancerIds, delta, s.stage.width, s.stage.depth)
+        return positions === f.positions ? f : { ...f, positions }
+      }),
+    })),
+
+  swapDancers: (formationId, a, b) =>
+    set((s) => ({
+      formations: s.formations.map((f) => {
+        if (f.id !== formationId) return f
+        const positions = swapPositions(f.positions, a, b)
+        return positions === f.positions ? f : { ...f, positions }
+      }),
     })),
 })

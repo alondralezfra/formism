@@ -19,8 +19,8 @@ export function DancerPanel() {
   const addDancer = useProject((s) => s.addDancer)
   const renameDancer = useProject((s) => s.renameDancer)
   const removeDancer = useProject((s) => s.removeDancer)
-  const selectedDancerId = useUi((s) => s.selectedDancerId)
-  const selectDancer = useUi((s) => s.selectDancer)
+  const selectedDancerIds = useUi((s) => s.selectedDancerIds)
+  const toggleDancer = useUi((s) => s.toggleDancer)
   const [newName, setNewName] = useState('')
 
   const submit = (e: React.FormEvent) => {
@@ -50,13 +50,13 @@ export function DancerPanel() {
 
       <ul className="flex-1 overflow-y-auto px-2 pb-4">
         {dancers.map((d) => {
-          const selected = d.id === selectedDancerId
+          const selected = selectedDancerIds.includes(d.id)
           // The dot shows the dancer's part at the formation being edited.
           const part = parts.find((p) => p.id === partIdAt(sections, parts, assignments, d.id, formation.count))
           return (
             <li
               key={d.id}
-              onClick={() => selectDancer(selected ? null : d.id)}
+              onClick={() => toggleDancer(d.id)}
               className={cn(
                 'mb-1 flex items-center gap-2 rounded-md px-2 py-1.5',
                 selected ? 'bg-selected-soft' : 'hover:bg-surface-hover',
@@ -74,7 +74,7 @@ export function DancerPanel() {
                 onChange={(e) => renameDancer(d.id, e.target.value)}
                 onClick={(e) => {
                   e.stopPropagation()
-                  selectDancer(d.id)
+                  if (!selected) toggleDancer(d.id)
                 }}
                 className="min-w-0 flex-1"
                 aria-label="Dancer name"
@@ -87,7 +87,7 @@ export function DancerPanel() {
                 onClick={(e) => {
                   e.stopPropagation()
                   removeDancer(d.id)
-                  if (selected) selectDancer(null)
+                  if (selected) toggleDancer(d.id)
                 }}
               />
             </li>

@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useRef } from 'react'
 import { Circle, Group, Text } from 'react-konva'
 import type Konva from 'konva'
 import type { Dancer, Id } from '../../model/types'
@@ -29,8 +29,9 @@ interface DancerDotProps {
   theme: CanvasTheme
   /** Hands the canvas node to whoever moves dots during a glide. Null when the dot goes away. */
   onNode: (id: Id, node: Konva.Group | null) => void
-  onSelect: (id: Id) => void
-  onDragStart: () => void
+  /** Adds the dancer to the selection, or takes them out. */
+  onToggle: (id: Id) => void
+  onDragStart: (id: Id) => void
   onDragMove: (e: Konva.KonvaEventObject<DragEvent>) => void
   onDragEnd: (id: Id, e: Konva.KonvaEventObject<DragEvent>) => void
 }
@@ -54,7 +55,7 @@ export const DancerDot = memo(function DancerDot({
   selected,
   theme,
   onNode,
-  onSelect,
+  onToggle,
   onDragStart,
   onDragMove,
   onDragEnd,
@@ -62,6 +63,16 @@ export const DancerDot = memo(function DancerDot({
   // Invisible ring that enlarges the tap area when dots are drawn small.
   const hitStroke = Math.max(0, (MIN_HIT_RADIUS - radius) * 2)
   const showInitials = radius >= 9
+  // Pressing a dot that is not selected adds it at once (so it can be dragged with the group). Pressing one that
+  // already is selected only takes it out when the press turns out to be a tap, not the start of a drag.
+  const selectedOnPress = useRef(false)
+  const press = () => {
+    selectedOnPress.current = selected
+    if (!selected) onToggle(dancer.id)
+  }
+  const tap = () => {
+    if (selectedOnPress.current) onToggle(dancer.id)
+  }
 
   return (
     <Group
@@ -71,15 +82,15 @@ export const DancerDot = memo(function DancerDot({
       }}
       x={x}
       y={y}
+      id={dancer.id}
       draggable
-      onDragStart={() => {
-        onDragStart()
-        onSelect(dancer.id)
-      }}
+      onDragStart={() => onDragStart(dancer.id)}
       onDragMove={onDragMove}
       onDragEnd={(e) => onDragEnd(dancer.id, e)}
-      onMouseDown={() => onSelect(dancer.id)}
-      onTouchStart={() => onSelect(dancer.id)}
+      onMouseDown={press}
+      onTouchStart={press}
+      onClick={tap}
+      onTap={tap}
       onMouseEnter={(e) => {
         const c = e.target.getStage()?.container()
         if (c) c.style.cursor = 'grab'

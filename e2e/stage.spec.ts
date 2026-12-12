@@ -64,7 +64,7 @@ test.describe('stage editor', () => {
     const before = (await savedProject(page)).formations[0].positions
     const id = Object.keys(before)[0]
 
-    // New dancers start in a row across the front: first spot is x=40/9 ft, y=21 ft.
+    // New dancers start in a row across the front, on whole feet: the first spot is x=4 ft, y=21 ft.
     const start = await stagePixel(page, before[id])
     const target = await stagePixel(page, { x: before[id].x + 10, y: before[id].y - 8 })
     await page.mouse.move(start.x, start.y)
@@ -77,9 +77,9 @@ test.describe('stage editor', () => {
     const after = (await savedProject(page)).formations[0].positions[id]
     expect(after.x).toBeCloseTo(before[id].x + 10, 0)
     expect(after.y).toBeCloseTo(before[id].y - 8, 0)
-    // snapped to the 0.5 ft grid
-    expect(after.x * 2).toBeCloseTo(Math.round(after.x * 2), 5)
-    expect(after.y * 2).toBeCloseTo(Math.round(after.y * 2), 5)
+    // snapped to whole feet (on a grid line or halfway between)
+    expect(Number.isInteger(after.x)).toBe(true)
+    expect(Number.isInteger(after.y)).toBe(true)
   })
 
   test('dragging past the stage edge keeps the dancer on stage', async ({ page }) => {

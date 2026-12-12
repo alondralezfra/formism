@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { useImperativeHandle, useLayoutEffect, type ReactNode, type Ref } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEmptyProject } from '../../model/project'
@@ -11,13 +11,14 @@ import { useUi } from '../../store/uiStore'
 const dots = vi.hoisted(() => ({
   renders: 0,
   xs: new Map<string, number>(),
-  props: new Map<string, { onDragStart: () => void }>(),
+  props: new Map<string, { onDragStart: (id: string) => void; selected: boolean }>(),
   fills: new Map<string, string>(),
   nodes: new Map<string, { position: ReturnType<typeof vi.fn> }>(),
 }))
 
 vi.mock('react-konva', () => ({
   Stage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  Rect: () => null,
   Layer: ({ children, ref }: { children?: ReactNode; ref?: Ref<unknown> }) => {
     useImperativeHandle(ref, () => ({ batchDraw: () => {}, getLayers: () => [] }))
     return <div>{children}</div>
@@ -39,7 +40,8 @@ vi.mock('./DancerDot', async () => {
     DancerDot: memo(function DancerDot(props: {
       dancer: { id: string }
       x: number
-      onDragStart: () => void
+      onDragStart: (id: string) => void
+      selected: boolean
       fill: string
       onNode: (id: string, node: unknown) => void
     }) {
@@ -211,7 +213,7 @@ describe('StageCanvas performance shape', () => {
       useTransport.setState({ playing: true, pause })
       render(<StageCanvas />)
       playheadClock.set(7) // the playhead is part-way along
-      act(() => dots.props.get('d0')!.onDragStart())
+      act(() => dots.props.get('d0')!.onDragStart('d0'))
       expect(pause).toHaveBeenCalledTimes(1)
       expect(playheadClock.get()).toBe(0) // settled on the selected formation (f1 lands at count 0)
     })
@@ -241,5 +243,56 @@ describe('StageCanvas performance shape', () => {
     const { container } = render(<StageCanvas />)
     expect(container.textContent).toContain('Add dancers')
     expect(dots.renders).toBe(0)
+  })
+})
+
+describe('StageCanvas selection', () => {
+  it('marks every selected dancer, not only the last one', () => {
+    open(3)
+    render(<StageCanvas />)
+    act(() => useUi.getState().toggleDancer('d0'))
+    act(() => useUi.getState().toggleDancer('d2'))
+    expect([...dots.props].map(([id, p]) => [id, p.selected])).toEqual([
+      ['d0', true],
+      ['d1', false],
+      ['d2', true],
+    ])
+  })
+
+  it('offers Swap positions only when exactly two dancers are selected', () => {
+    open(3)
+    render(<StageCanvas />)
+    expect(screen.queryByRole('button', { name: 'Swap positions' })).toBeNull()
+    act(() => useUi.getState().toggleDancer('d0'))
+    expect(screen.queryByRole('button', { name: 'Swap positions' })).toBeNull()
+    act(() => useUi.getState().toggleDancer('d1'))
+    expect(screen.getByRole('button', { name: 'Swap positions' })).toBeTruthy()
+    act(() => useUi.getState().toggleDancer('d2'))
+    expect(screen.queryByRole('button', { name: 'Swap positions' })).toBeNull()
+  })
+
+  it('ignores selected ids of dancers who no longer exist when counting for the swap', () => {
+    open(2)
+    render(<StageCanvas />)
+    act(() => useUi.getState().selectDancers(['d0', 'gone', 'd1']))
+    expect(screen.getByRole('button', { name: 'Swap positions' })).toBeTruthy()
+    act(() => useUi.getState().selectDancers(['d0', 'gone']))
+    expect(screen.queryByRole('button', { name: 'Swap positions' })).toBeNull()
+  })
+
+  it('swapping trades the two spots in the selected formation only, keeps both selected, and stops the song', () => {
+    open(2)
+    const pause = vi.fn()
+    useTransport.setState({ playing: true, pause })
+    render(<StageCanvas />)
+    const before = useProject.getState().formations
+    act(() => useUi.getState().selectDancers(['d0', 'd1']))
+    act(() => screen.getByRole('button', { name: 'Swap positions' }).click())
+    const after = useProject.getState().formations
+    expect(after[0].positions.d0).toEqual(before[0].positions.d1)
+    expect(after[0].positions.d1).toEqual(before[0].positions.d0)
+    expect(after[1].positions).toEqual(before[1].positions)
+    expect(useUi.getState().selectedDancerIds).toEqual(['d0', 'd1'])
+    expect(pause).toHaveBeenCalled()
   })
 })
