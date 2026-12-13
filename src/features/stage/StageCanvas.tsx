@@ -20,6 +20,7 @@ import { useBoxSelect } from './useBoxSelect'
 import { useDotMotion } from './useDotMotion'
 import { useGroupDrag } from './useGroupDrag'
 import { usePlayhead } from './usePlayhead'
+import { useSwapSlide } from './useSwapSlide'
 
 /** Dot diameter in feet. Kept below the grid spacing (2 ft) so a dot always fits in a grid square. */
 const DOT_FEET = 1.2
@@ -93,10 +94,12 @@ export function StageCanvas() {
     followedPlayhead: selectionSource === 'playhead',
   })
   // Grabbing a dot (or swapping) stops the song and settles on the selected formation, so what you change is in that formation.
+  const { start: startSwapSlide, finish: finishSlide } = useSwapSlide({ nodes: dotNodes, formations, layerRef: dancerLayerRef })
   const handleGrab = useCallback(() => {
     useTransport.getState().pause()
+    finishSlide()
     settle()
-  }, [settle])
+  }, [settle, finishSlide])
   const drag = useGroupDrag({ layout, dpr, formation, stage, nodes: dotNodes, onGrab: handleGrab, moveDancers })
   const box = useBoxSelect({ layout, formations, clock, boxRef })
 
@@ -192,6 +195,7 @@ export function StageCanvas() {
           className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2"
           onClick={() => {
             handleGrab()
+            startSwapSlide(pair[0], pair[1])
             swapDancers(formation.id, pair[0], pair[1])
           }}
         >

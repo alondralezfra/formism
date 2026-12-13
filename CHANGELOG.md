@@ -4,6 +4,10 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Swapping two dancers slides)
+- **The two dots now slide to each other's places (0.3 s) when you press Swap positions**, instead of jumping. The swap is saved at once and undo/redo are unchanged (they still jump); the slide is for show only, is finished at once if you grab a dot, and is skipped when the device asks for reduced motion.
+- **Each dancer keeps their own part and colour when swapped** (decided with the owner): only the positions are exchanged, so no popup and no saved data change. Recorded in decision 0041. Tested in `useSwapSlide.test.tsx`.
+
 ### Added (Select several dancers, move them together, and swap two)
 - **Several dancers can be selected at once.** Tap a dot, then more dots: each selected dot is ringed (and its row in the Dancers list is highlighted). Tap a selected dot to take it out; tap empty stage to clear the selection.
 - **A selected group moves together.** Drag any selected dot and the others move the same distance; the dragged dot lands on the grid and the others move the same number of feet. A group stops at the stage edge as a whole, keeping its shape. Pressing a dot that was not selected adds it to the group.

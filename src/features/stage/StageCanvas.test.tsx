@@ -52,7 +52,7 @@ vi.mock('./DancerDot', async () => {
       const { onNode } = props
       const id = props.dancer.id
       useLayoutEffect(() => {
-        const node = dots.nodes.get(id) ?? { position: vi.fn() }
+        const node = dots.nodes.get(id) ?? { position: vi.fn(() => ({ x: 0, y: 0 })) }
         dots.nodes.set(id, node)
         onNode(id, node)
         return () => onNode(id, null)
