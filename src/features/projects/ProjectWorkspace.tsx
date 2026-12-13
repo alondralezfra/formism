@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
-import { Link, NavLink, Outlet, useParams } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from 'react-router'
 import { ThemeToggle } from '../../components/ThemeToggle'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { Input } from '../../components/ui/Input'
 import { cn } from '../../lib/cn'
+import type { ProjectMode } from '../../model/types'
 import { useProject } from '../../store/projectStore'
 import { useUi } from '../../store/uiStore'
 import type { SaveState } from '../../store/storeTypes'
@@ -12,12 +13,13 @@ import { UndoRedoButtons } from './UndoRedoButtons'
 import { useUndoShortcuts } from './useUndoShortcuts'
 
 /** The project's screens. Relative links resolve under /projects/:id. */
-const tabs: { to: string; label: string; icon: IconName }[] = [
-  { to: 'overview', label: 'Overview', icon: 'overview' },
-  { to: 'stage', label: 'Stage', icon: 'stage' },
-  { to: 'cast', label: 'Cast & Parts', icon: 'cast' },
-  { to: 'song', label: 'Song', icon: 'song' },
-  { to: 'resources', label: 'Resources', icon: 'link' },
+const tabs: { to: string; label: string; icon: IconName; modes: ProjectMode[] }[] = [
+  { to: 'overview', label: 'Overview', icon: 'overview', modes: ['full'] },
+  { to: 'stage', label: 'Stage', icon: 'stage', modes: ['full', 'simple'] },
+  { to: 'cast', label: 'Cast & Parts', icon: 'cast', modes: ['full'] },
+  { to: 'cast', label: 'Cast', icon: 'cast', modes: ['simple'] },
+  { to: 'song', label: 'Song', icon: 'song', modes: ['full'] },
+  { to: 'resources', label: 'Resources', icon: 'link', modes: ['full', 'simple'] },
 ]
 
 const saveLabel: Record<SaveState, string> = {
@@ -35,6 +37,8 @@ export function ProjectWorkspace() {
   const status = useProject((s) => s.status)
   const error = useProject((s) => s.error)
   const name = useProject((s) => s.name)
+  const mode = useProject((s) => s.mode)
+  const { pathname } = useLocation()
   const setProjectName = useProject((s) => s.setProjectName)
   const saveState = useProject((s) => s.saveState)
   useUndoShortcuts()
@@ -77,13 +81,15 @@ export function ProjectWorkspace() {
           )}
         </nav>
         {ready && (
-          // Inline in the header, or (the `tabbar` variant, see index.css) a bar along the bottom edge: five equal tabs, icon
+          // Inline in the header, or (the `tabbar` variant, see index.css) a bar along the bottom edge: equal tabs, icon
           // above label (beside it in a short window), clear of a home indicator.
           <nav
             aria-label="Project sections"
             className="ml-2 flex gap-1 tabbar:fixed tabbar:inset-x-0 tabbar:bottom-0 tabbar:z-30 tabbar:ml-0 tabbar:gap-0 tabbar:border-t tabbar:border-border tabbar:bg-surface tabbar:pb-[env(safe-area-inset-bottom)]"
           >
-            {tabs.map((tab) => (
+            {tabs
+              .filter((tab) => tab.modes.includes(mode))
+              .map((tab) => (
               <NavLink
                 key={tab.to}
                 to={tab.to}
@@ -120,7 +126,8 @@ export function ProjectWorkspace() {
         </div>
       </header>
 
-      {ready && <Outlet />}
+      {/* A Simple project has no Overview or Song: a link or bookmark to one goes to the stage. */}
+      {ready && (mode === 'simple' && /\/(overview|song)$/.test(pathname) ? <Navigate to="stage" replace /> : <Outlet />)}
       {status === 'error' && (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
           <p className="text-danger">{error}</p>

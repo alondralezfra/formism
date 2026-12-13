@@ -5,9 +5,11 @@ import { Button } from '../../components/ui/Button'
 import { FileButton } from '../../components/ui/FileButton'
 import { IconButton } from '../../components/ui/IconButton'
 import { createEmptyProject } from '../../model/project'
+import type { ProjectMode } from '../../model/types'
 import { ProjectFileError, repository, requestPersistentStorage, type ProjectSummary } from '../../persistence'
 import { pruneUnusedAudio } from '../../store/audioCleanup'
 import { exportProject, importProjectFile } from './backup'
+import { NewProjectMenu } from './NewProjectMenu'
 
 export function ProjectsHome() {
   const navigate = useNavigate()
@@ -25,8 +27,8 @@ export function ProjectsHome() {
     }
   }, [])
 
-  const create = async () => {
-    const id = await repository.create(createEmptyProject('Untitled dance'))
+  const create = async (mode: ProjectMode) => {
+    const id = await repository.create(createEmptyProject('Untitled dance', mode))
     void requestPersistentStorage() // a project worth keeping now exists: ask the browser not to clear it
     navigate(`/projects/${id}/stage`)
   }
@@ -78,9 +80,7 @@ export function ProjectsHome() {
             <FileButton accept=".json,application/json" onFile={(f) => void bringBack(f)}>
               Import project
             </FileButton>
-            <Button variant="primary" onClick={create}>
-              + New project
-            </Button>
+            <NewProjectMenu onCreate={(mode) => void create(mode)} />
           </div>
         </div>
 

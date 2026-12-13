@@ -1,9 +1,9 @@
 import { DEFAULT_TEMPO, DEFAULT_TRANSITION_COUNTS } from './tempo'
-import type { Formation, Project } from './types'
+import type { Formation, Project, ProjectMode } from './types'
 
 export const newId = () => crypto.randomUUID()
 
-export function createEmptyProject(name = 'My Dance'): Project {
+export function createEmptyProject(name = 'My Dance', mode: ProjectMode = 'full'): Project {
   const formation: Formation = {
     id: newId(),
     name: 'Formation 1',
@@ -13,6 +13,7 @@ export function createEmptyProject(name = 'My Dance'): Project {
   }
   return {
     name,
+    mode,
     stage: { width: 40, depth: 24 },
     tempo: { ...DEFAULT_TEMPO, changes: [] },
     song: null,

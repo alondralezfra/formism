@@ -10,6 +10,7 @@
 import { CURRENT_VERSION, migrateProject } from './migrations'
 import { problemWithNotes } from '../model/notes'
 import { problemWithResources } from '../model/resources'
+import { PART_COLOR_IDS } from '../model/parts'
 import type { Project } from '../model/types'
 
 /** What marks a file as ours. */
@@ -68,6 +69,7 @@ type Json = Record<string, unknown>
 
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isString = (v: unknown): v is string => typeof v === 'string'
+const isPartColor = (v: unknown) => PART_COLOR_IDS.some((c) => c === v)
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const isArray = (v: unknown): v is unknown[] => Array.isArray(v)
 
@@ -93,7 +95,13 @@ function problemWith(p: unknown): string | null {
       return 'the song details are wrong'
     }
   }
-  if (!isArray(p.dancers) || !p.dancers.every((d) => isObject(d) && isString(d.id) && d.id !== '' && isString(d.name))) {
+  if (p.mode !== 'full' && p.mode !== 'simple') return 'the project mode is wrong'
+  if (
+    !isArray(p.dancers) ||
+    !p.dancers.every(
+      (d) => isObject(d) && isString(d.id) && d.id !== '' && isString(d.name) && (d.color === undefined || isPartColor(d.color)),
+    )
+  ) {
     return 'the dancers are wrong'
   }
   if (

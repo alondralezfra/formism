@@ -20,6 +20,8 @@ interface LinkRowProps {
 
 /** One link: its title, kind, what it is about, a start time and its address, all edited in place. */
 export function LinkRow({ resource, number, sections, parts }: LinkRowProps) {
+  // A Simple project has no sections or parts, so a link or note is always about the whole dance (decisions/0042).
+  const simple = useProject((s) => s.mode === 'simple')
   const updateResource = useProject((s) => s.updateResource)
   const removeResource = useProject((s) => s.removeResource)
   // The address was checked on the way in, but a link opens only if it is still a plain web address.
@@ -49,26 +51,30 @@ export function LinkRow({ resource, number, sections, parts }: LinkRowProps) {
           </option>
         ))}
       </Select>
-      <Select
-        value={resource.sectionId ?? ''}
-        onChange={(e) => updateResource(resource.id, { sectionId: e.target.value || null })}
-        aria-label={`Section of link ${number}`}
-        className="order-4 md:order-none"
-      >
-        <option value="">Whole dance</option>
-        {sections.map((section) => (
-          <option key={section.id} value={section.id}>
-            {section.name}
-          </option>
-        ))}
-      </Select>
-      <PartSelect
-        parts={parts}
-        value={resource.partId}
-        onChange={(partId) => updateResource(resource.id, { partId })}
-        label={`Part of link ${number}`}
-        className="order-4 md:order-none"
-      />
+      {!simple && (
+        <Select
+          value={resource.sectionId ?? ''}
+          onChange={(e) => updateResource(resource.id, { sectionId: e.target.value || null })}
+          aria-label={`Section of link ${number}`}
+          className="order-4 md:order-none"
+        >
+          <option value="">Whole dance</option>
+          {sections.map((section) => (
+            <option key={section.id} value={section.id}>
+              {section.name}
+            </option>
+          ))}
+        </Select>
+      )}
+      {!simple && (
+        <PartSelect
+          parts={parts}
+          value={resource.partId}
+          onChange={(partId) => updateResource(resource.id, { partId })}
+          label={`Part of link ${number}`}
+          className="order-4 md:order-none"
+        />
+      )}
       <CommittedInput
         value={resource.startSec === null ? '' : formatStartTime(resource.startSec)}
         parse={(typed) => (typed.trim() === '' ? '' : parseStartTime(typed) === null ? null : formatStartTime(parseStartTime(typed)!))}

@@ -31,7 +31,7 @@ export interface SessionSlice {
   closeProject: () => void
 }
 
-export interface ProjectSlice extends Pick<Project, 'name' | 'stage' | 'tempo' | 'song'> {
+export interface ProjectSlice extends Pick<Project, 'name' | 'mode' | 'stage' | 'tempo' | 'song'> {
   setProjectName: (name: string) => void
   setStage: (stage: StageSettings) => void
   setTempo: (tempo: TempoMap) => void
@@ -47,6 +47,8 @@ export interface RosterSlice {
   addDancer: (name: string) => void
   renameDancer: (id: Id, name: string) => void
   removeDancer: (id: Id) => void
+  /** A Simple project's way of colouring a dancer (a Full project's colours come from the parts). */
+  setDancerColor: (id: Id, color: PartColorId) => void
 }
 
 export interface FormationSlice {
@@ -147,6 +149,7 @@ export type ProjectStore = SessionSlice &
 /** The fields that make up the saved project document. */
 export const DOCUMENT_KEYS = [
   'name',
+  'mode',
   'stage',
   'tempo',
   'song',
@@ -162,6 +165,7 @@ export const DOCUMENT_KEYS = [
 export function selectDocument(s: ProjectStore): Project {
   return {
     name: s.name,
+    mode: s.mode,
     stage: s.stage,
     tempo: s.tempo,
     song: s.song,

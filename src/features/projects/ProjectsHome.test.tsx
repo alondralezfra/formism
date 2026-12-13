@@ -69,9 +69,22 @@ describe('ProjectsHome', () => {
     const user = userEvent.setup()
     renderHome()
     await user.click(await screen.findByRole('button', { name: '+ New project' }))
+    await user.click(await screen.findByRole('button', { name: /^Full project/ }))
     expect(await screen.findByText('Stage for project')).toBeInTheDocument()
     expect(repository.create).toHaveBeenCalledOnce()
+    expect((repository.create.mock.calls[0][0] as { mode: string }).mode).toBe('full')
     expect(requestPersistentStorage).toHaveBeenCalledOnce() // a project worth keeping now exists
+  })
+
+  it('offers a Full and a Simple project, and makes the one chosen', async () => {
+    repository.create.mockResolvedValue('new-id')
+    const user = userEvent.setup()
+    renderHome()
+    await user.click(await screen.findByRole('button', { name: '+ New project' }))
+    expect(screen.getByRole('button', { name: /^Full project/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Simple project/ }))
+    expect(await screen.findByText('Stage for project')).toBeInTheDocument()
+    expect((repository.create.mock.calls[0][0] as { mode: string }).mode).toBe('simple')
   })
 
   it('deletes a project after confirmation', async () => {

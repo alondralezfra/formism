@@ -16,6 +16,8 @@ interface NoteRowProps {
 
 /** One note: its text, what it is about, and which part, all edited in place. */
 export function NoteRow({ note, number, sections, parts }: NoteRowProps) {
+  // A Simple project has no sections or parts, so a link or note is always about the whole dance (decisions/0042).
+  const simple = useProject((s) => s.mode === 'simple')
   const updateNote = useProject((s) => s.updateNote)
   const removeNote = useProject((s) => s.removeNote)
 
@@ -29,8 +31,10 @@ export function NoteRow({ note, number, sections, parts }: NoteRowProps) {
         rows={2}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <AnchorFields anchor={note.anchor} onChange={(anchor) => updateNote(note.id, { anchor })} sections={sections} label={`note ${number}`} />
-        <PartSelect parts={parts} value={note.partId} onChange={(partId) => updateNote(note.id, { partId })} label={`Part of note ${number}`} />
+        {!simple && (
+          <AnchorFields anchor={note.anchor} onChange={(anchor) => updateNote(note.id, { anchor })} sections={sections} label={`note ${number}`} />
+        )}
+        {!simple && <PartSelect parts={parts} value={note.partId} onChange={(partId) => updateNote(note.id, { partId })} label={`Part of note ${number}`} />}
         <IconButton
           variant="danger-ghost"
           icon="close"

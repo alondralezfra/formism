@@ -22,6 +22,7 @@ test('the app opens with no connection once it has been loaded, with its project
   await expect(page.getByText('Formism is ready to work offline.')).toBeHidden()
 
   await page.getByRole('button', { name: '+ New project' }).click()
+  await page.getByRole('button', { name: /^Full project/ }).click()
   await page.waitForURL(/\/projects\/.+\/stage/)
   await page.getByLabel('Project name').fill('Offline dance')
   await waitForSaved(page)

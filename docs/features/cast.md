@@ -6,6 +6,7 @@
 
 ### Dancers (on the Stage screen: `DancerPanel`)
 - Lists the dancers with a count in the heading. **Add** by name (Enter or Add; blank is ignored): a new dancer gets a starting spot in a loose row across the front, in every formation. They start in whatever part applies: with one part (the default) they're in it automatically; where several parts apply they **start with no part** (a gray dot, flagged until you pick).
+- **In a Simple project** (decision 0042) the Cast tab is just this list, with no parts, sections or assignment grid, and the circle beside a name is a button: it opens the eight colours, and the one you pick is that dancer's colour on the stage. New dancers start blue.
 - **Rename** inline; **remove** with ✕ (removed from every formation and every assignment; clears the selection if selected).
 - Clicking a row selects the dancer (ringed on the stage); clicking more rows adds them (the stage moves and swaps the selected dancers together, see [stage.md](stage.md)); clicking a selected row again deselects it. Clicking into a name to edit it never deselects.
 - Each row's dot shows the dancer's **part at the formation being edited** (named for screen readers: the part's name, "No part" where a choice is missing, or "Everyone" where no part applies).

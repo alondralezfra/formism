@@ -3,6 +3,7 @@ import {
   MAX_PARTS,
   PART_COLOR_IDS,
   availableParts,
+  dancerColorAt,
   effectivePartId,
   findGaps,
   isUncovered,
@@ -322,5 +323,27 @@ describe('isUncovered', () => {
   it('is false when one or more parts apply', () => {
     expect(isUncovered([part('A', 'Part A')], 's1')).toBe(false) // applies everywhere
     expect(isUncovered([part('F', 'Floor', 'red', ['s1'])], 's1')).toBe(false)
+  })
+})
+
+describe('dancerColorAt', () => {
+  const sections = [section('s1', 0)]
+  const parts = [part('A', 'Part A', 'green')]
+  const base = { sections, parts, assignments: {} }
+
+  it("in a Full project is the dancer's part colour, and null with no part", () => {
+    const two = [part('A', 'A', 'red'), part('B', 'B', 'sky')]
+    const project = { mode: 'full' as const, sections, parts: two, assignments: { s1: { d1: 'B' } } }
+    expect(dancerColorAt(project, dancer('d1'), 0)).toBe('sky')
+    expect(dancerColorAt(project, dancer('d2'), 0)).toBeNull()
+  })
+
+  it("in a Simple project is the dancer's own colour, whatever the parts say", () => {
+    expect(dancerColorAt({ ...base, mode: 'simple' }, { id: 'd1', name: 'd1', color: 'pink' }, 0)).toBe('pink')
+    expect(dancerColorAt({ ...base, mode: 'simple' }, dancer('d1'), 0)).toBeNull()
+  })
+
+  it("a Full project ignores a dancer's own colour", () => {
+    expect(dancerColorAt({ ...base, mode: 'full' }, { id: 'd1', name: 'd1', color: 'pink' }, 0)).toBe('green')
   })
 })

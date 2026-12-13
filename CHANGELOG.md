@@ -4,6 +4,12 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Simple projects)
+- **Two kinds of project.** `+ New project` now asks **Full project** (as before) or **Simple project**: just an ordered list of formations to place your dancers in, with no song, playback, counts, sections or parts. A Simple project has the **Stage, Cast and Resources** tabs only (a link to Overview or Song goes to the stage), no play bar, legend or notes panel on the stage, no Set / Count / Travel counts boxes, and links and notes are always about the whole dance.
+- **A dancer's own colour.** In a Simple project, pressing the circle beside a dancer's name (on the Cast tab, or in the stage's dancer list) opens the eight colours; the dot on the stage follows it. New dancers start blue. One rule, `dancerColorAt`, says which colour a dancer is drawn in for both kinds of project.
+- **Saved data changed: data version 7** adds `mode` to the project (every earlier project becomes `'full'`, otherwise unchanged) and an optional `color` on a dancer. Migration v6 -> v7, fixture `v7.json`, tests, and the backup-file check (a file with no or an unknown mode, or a bad dancer colour, is refused). Decision 0042.
+- First of two slices: **upgrading a Simple project to Full is not built yet.** Existing end-to-end tests that click `+ New project` now also choose Full project. The project header and tabs now load on demand (they would otherwise have pushed the first-load file over its 400 kB budget; it is 396.7 kB). Tested in unit tests (migration, `dancerColorAt`, the store, the backup check, every changed screen) and in a real browser (`e2e/simple-mode.spec.ts`).
+
 ### Added (Swapping two dancers slides)
 - **The two dots now slide to each other's places (0.3 s) when you press Swap positions**, instead of jumping. The swap is saved at once and undo/redo are unchanged (they still jump); the slide is for show only, is finished at once if you grab a dot, and is skipped when the device asks for reduced motion.
 - **Each dancer keeps their own part and colour when swapped** (decided with the owner): only the positions are exchanged, so no popup and no saved data change. Recorded in decision 0041. Tested in `useSwapSlide.test.tsx`.

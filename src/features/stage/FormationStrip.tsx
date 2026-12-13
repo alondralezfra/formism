@@ -13,6 +13,7 @@ import { FormationList } from './FormationList'
 export function FormationStrip() {
   const [detailsOpen, setDetailsOpen] = useState(false) // a phone only; wider screens always show them
   const detailsId = useId()
+  const simple = useProject((s) => s.mode === 'simple')
   const formations = useProject((s) => s.formations)
   const currentId = useUi((s) => s.currentFormationId)
   const selectFormation = useUi((s) => s.selectFormation)
@@ -90,27 +91,30 @@ export function FormationStrip() {
       {/* When this formation lands in the song, and how long dancers take to get there (and Delete). Collapsed on a phone;
           from md up the wrapper disappears (`contents`) so its two children join the row and are ordered around + New formation. */}
       <div id={detailsId} className={cn('order-4 basis-full flex-wrap items-center gap-2 md:contents', detailsOpen ? 'flex' : 'hidden')}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 md:order-1">
-          <NumberField
-            label="Set"
-            min={1}
-            value={at.set}
-            onCommit={(set) => setFormationCount(current.id, fromSetAndCount(set, at.count))}
-          />
-          <NumberField
-            label="Count"
-            min={1}
-            max={COUNTS_PER_SET}
-            value={at.count}
-            onCommit={(count) => setFormationCount(current.id, fromSetAndCount(at.set, count))}
-          />
-          <NumberField
-            label="Travel counts"
-            min={0}
-            value={current.transitionCounts}
-            onCommit={(n) => setFormationTransition(current.id, n)}
-          />
-        </div>
+        {/* A Simple project has no counts to set: its formations are only an ordered list. */}
+        {!simple && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 md:order-1">
+            <NumberField
+              label="Set"
+              min={1}
+              value={at.set}
+              onCommit={(set) => setFormationCount(current.id, fromSetAndCount(set, at.count))}
+            />
+            <NumberField
+              label="Count"
+              min={1}
+              max={COUNTS_PER_SET}
+              value={at.count}
+              onCommit={(count) => setFormationCount(current.id, fromSetAndCount(at.set, count))}
+            />
+            <NumberField
+              label="Travel counts"
+              min={0}
+              value={current.transitionCounts}
+              onCommit={(n) => setFormationTransition(current.id, n)}
+            />
+          </div>
+        )}
         <Button variant="danger" onClick={handleDelete} disabled={formations.length <= 1} className="md:order-3">
           Delete
         </Button>
