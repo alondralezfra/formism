@@ -13,7 +13,18 @@ export interface Point {
 export interface Dancer {
   id: Id
   name: string
+  /**
+   * The dancer's own colour, used only in a Simple project (where there are no parts to take it from).
+   * Full projects never read it. `dancerColorAt` in model/parts.ts is the one rule for both.
+   */
+  color?: PartColorId
 }
+
+/**
+ * Full: formations on a timeline of sets and counts, with sections and parts, and a song.
+ * Simple: just an ordered list of formations, a colour picked per dancer, no song (decisions/0042).
+ */
+export type ProjectMode = 'full' | 'simple'
 
 export interface Formation {
   id: Id
@@ -138,6 +149,8 @@ export interface Note {
 
 export interface Project {
   name: string
+  /** Chosen when the project is created. A Simple project can later be upgraded to Full, never back. */
+  mode: ProjectMode
   stage: StageSettings
   tempo: TempoMap
   /** The attached song, or null if none yet. */

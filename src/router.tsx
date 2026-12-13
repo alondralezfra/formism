@@ -4,7 +4,6 @@ import { ErrorScreen } from './features/projects/ErrorScreen'
 import { LoadingScreen } from './features/projects/LoadingScreen'
 import { NotFound } from './features/projects/NotFound'
 import { ProjectsHome } from './features/projects/ProjectsHome'
-import { ProjectWorkspace } from './features/projects/ProjectWorkspace'
 
 // Each project tab is its own chunk, fetched when the tab is first opened, so the projects home
 // does not download the stage drawing code (Konva) or the song analysis (decisions/0037).
@@ -26,7 +25,8 @@ export const router = createBrowserRouter([
   { path: '/privacy', lazy: () => page(import('./features/projects/PrivacyPage'), 'PrivacyPage'), errorElement: <ErrorScreen /> },
   {
     path: '/projects/:projectId',
-    element: <ProjectWorkspace />,
+    // The header and tabs are fetched when a project opens, not with the projects home (decisions/0037).
+    lazy: () => page(import('./features/projects/ProjectWorkspace'), 'ProjectWorkspace'),
     // Shown while a deep link's first tab is fetched (the tabs are loaded on demand).
     HydrateFallback: LoadingScreen,
     errorElement: <ErrorScreen />,

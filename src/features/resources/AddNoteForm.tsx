@@ -9,6 +9,8 @@ import { PartSelect } from './PartSelect'
 
 /** Write a note, say what it is about (and which part), and add it. Ctrl or Cmd + Enter adds it from the text box. */
 export function AddNoteForm() {
+  // A Simple project has no sections or parts, so a link or note is always about the whole dance (decisions/0042).
+  const simple = useProject((s) => s.mode === 'simple')
   const addNote = useProject((s) => s.addNote)
   const sections = useProject((s) => s.sections)
   const parts = useProject((s) => s.parts)
@@ -46,8 +48,8 @@ export function AddNoteForm() {
         rows={2}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <AnchorFields anchor={anchor} onChange={setAnchor} sections={sections} label="the new note" />
-        <PartSelect parts={parts} value={partId} onChange={setPartId} label="Part of the new note" />
+        {!simple && <AnchorFields anchor={anchor} onChange={setAnchor} sections={sections} label="the new note" />}
+        {!simple && <PartSelect parts={parts} value={partId} onChange={setPartId} label="Part of the new note" />}
         <Button type="submit" variant="primary" className="ml-auto">
           + Add note
         </Button>

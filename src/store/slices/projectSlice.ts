@@ -8,6 +8,7 @@ export const createProjectSlice: StateCreator<ProjectStore, [], [], ProjectSlice
   set,
 ) => ({
   name: empty.name,
+  mode: empty.mode,
   stage: empty.stage,
   tempo: empty.tempo,
   song: empty.song,

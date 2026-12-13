@@ -3,11 +3,14 @@ import { Button } from '../../components/ui/Button'
 import { IconButton } from '../../components/ui/IconButton'
 import { Input } from '../../components/ui/Input'
 import { cn } from '../../lib/cn'
-import { isUncovered, partIdAt, sectionIndexAt } from '../../model/parts'
+import { dancerColorAt, isUncovered, partIdAt, sectionIndexAt } from '../../model/parts'
 import { useCurrentFormation, useProject } from '../../store/projectStore'
 import { useUi } from '../../store/uiStore'
+import { DancerColorPicker } from './DancerColorPicker'
 
 export function DancerPanel() {
+  const mode = useProject((s) => s.mode)
+  const setDancerColor = useProject((s) => s.setDancerColor)
   const dancers = useProject((s) => s.dancers)
   const parts = useProject((s) => s.parts)
   const sections = useProject((s) => s.sections)
@@ -53,6 +56,7 @@ export function DancerPanel() {
           const selected = selectedDancerIds.includes(d.id)
           // The dot shows the dancer's part at the formation being edited.
           const part = parts.find((p) => p.id === partIdAt(sections, parts, assignments, d.id, formation.count))
+          const color = dancerColorAt({ mode, sections, parts, assignments }, d, formation.count)
           return (
             <li
               key={d.id}
@@ -62,12 +66,16 @@ export function DancerPanel() {
                 selected ? 'bg-selected-soft' : 'hover:bg-surface-hover',
               )}
             >
-              <span
-                role="img"
-                aria-label={part ? part.name : uncovered ? 'Everyone' : 'No part'}
-                className={cn('h-3 w-3 shrink-0 rounded-full', !part && 'bg-subtle-foreground')}
-                style={part ? { backgroundColor: `var(--part-${part.color})` } : undefined}
-              />
+              {mode === 'simple' ? (
+                <DancerColorPicker dancerName={d.name} color={color} onChange={(c) => setDancerColor(d.id, c)} />
+              ) : (
+                <span
+                  role="img"
+                  aria-label={part ? part.name : uncovered ? 'Everyone' : 'No part'}
+                  className={cn('h-3 w-3 shrink-0 rounded-full', !color && 'bg-subtle-foreground')}
+                  style={color ? { backgroundColor: `var(--part-${color})` } : undefined}
+                />
+              )}
               <Input
                 variant="inline"
                 value={d.name}

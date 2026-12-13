@@ -1,5 +1,5 @@
 import { COUNTS_PER_SET } from './tempo'
-import type { Assignments, Dancer, Id, Part, PartColorId, Section } from './types'
+import type { Assignments, Dancer, Id, Part, PartColorId, Project, Section } from './types'
 
 export const PART_COLOR_IDS: readonly PartColorId[] = [
   'blue',
@@ -118,6 +118,20 @@ export function partIdAt(
 ): Id | undefined {
   const section = sections[sectionIndexAt(sections, count)]
   return section ? effectivePartId(parts, assignments, section.id, dancerId) : undefined
+}
+
+/**
+ * The colour a dancer is drawn in at a count, or null for the neutral grey: the part's colour in a Full
+ * project, the dancer's own colour in a Simple one. Every place a dancer's colour is shown asks this.
+ */
+export function dancerColorAt(
+  project: Pick<Project, 'mode' | 'sections' | 'parts' | 'assignments'>,
+  dancer: Dancer,
+  count: number,
+): PartColorId | null {
+  if (project.mode === 'simple') return dancer.color ?? null
+  const partId = partIdAt(project.sections, project.parts, project.assignments, dancer.id, count)
+  return project.parts.find((p) => p.id === partId)?.color ?? null
 }
 
 /**

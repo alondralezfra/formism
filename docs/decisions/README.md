@@ -64,3 +64,4 @@ What becomes easier, what becomes harder, what to watch for. Alternatives consid
 | [0039](0039-crash-reports-to-sentry-with-names-scrubbed.md) | Crash reports to Sentry (production only, loaded on demand), built from an allow-list so no names or project content can be sent
 | [0040](0040-offline-use-with-a-small-service-worker.md) | Offline use: a small hand-written service worker (saves the app, network-first page, prompted update), a manifest, tested with the network off
 | [0041](0041-select-several-dancers-and-move-them-together.md) | Selecting several dancers, moving them together, swapping two, and a 1 ft snap |
+| [0042](0042-simple-and-full-project-modes.md) | Simple and Full project modes (a `mode` on the project, a colour per dancer, fewer tabs) |

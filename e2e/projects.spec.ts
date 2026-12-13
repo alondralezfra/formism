@@ -23,6 +23,7 @@ test.describe('projects home', () => {
     await expect(page.getByText('No projects yet')).toBeVisible()
 
     await page.getByRole('button', { name: '+ New project' }).click()
+    await page.getByRole('button', { name: /^Full project/ }).click()
     await expect(page).toHaveURL(/\/projects\/.+\/stage/)
     await expect(page.getByLabel('Project name')).toHaveValue('Untitled dance')
   })
@@ -100,6 +101,7 @@ test.describe('projects home', () => {
     expect(scripts.filter((f) => /^(StagePage|SongPage|PrivacyPage)-/.test(f)), 'home loaded tab code').toEqual([])
 
     await page.getByRole('button', { name: '+ New project' }).click()
+    await page.getByRole('button', { name: /^Full project/ }).click()
     await expect(page.getByLabel('Project name')).toBeVisible()
     expect(scripts.some((f) => /^StagePage-/.test(f)), 'the stage tab is fetched when a project opens').toBe(true)
 

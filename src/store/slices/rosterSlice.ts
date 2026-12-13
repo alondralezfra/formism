@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand'
 import { defaultSpot } from '../../model/formations'
+import { PART_COLOR_IDS } from '../../model/parts'
 import { newId } from '../../model/project'
 import type { Dancer } from '../../model/types'
 import type { ProjectStore, RosterSlice } from '../storeTypes'
@@ -12,6 +13,8 @@ export const createRosterSlice: StateCreator<ProjectStore, [], [], RosterSlice> 
   addDancer: (name) =>
     set((s) => {
       const dancer: Dancer = { id: newId(), name: name.trim() || 'New dancer' }
+      // A Simple project has no parts to colour a dancer, so each one starts with a colour of their own to change.
+      if (s.mode === 'simple') dancer.color = PART_COLOR_IDS[0]
       const spot = defaultSpot(s.dancers.length, s.stage.width, s.stage.depth)
       return {
         dancers: [...s.dancers, dancer],
@@ -27,6 +30,9 @@ export const createRosterSlice: StateCreator<ProjectStore, [], [], RosterSlice> 
     set((s) => ({
       dancers: s.dancers.map((d) => (d.id === id ? { ...d, name } : d)),
     })),
+
+  setDancerColor: (id, color) =>
+    set((s) => ({ dancers: s.dancers.map((d) => (d.id === id ? { ...d, color } : d)) })),
 
   removeDancer: (id) =>
     set((s) => ({

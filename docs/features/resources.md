@@ -6,6 +6,8 @@
 
 The tab has two sections: **Links**, then **Notes**.
 
+*In a Simple project (decision 0042) links and notes are always about the whole dance: the section, count and part fields are not shown.*
+
 ### Links (`LinksSection`)
 - **Add** a link by pasting a web address into the form at the top and choosing **+ Add link** (or pressing Enter). The title is optional: a blank one becomes the site's name ("youtube.com"). A bare address such as `youtube.com/watch?v=abc` gets `https://` added. Only **http and https** addresses are accepted: anything else (`javascript:`, `data:`, `file:`, `mailto:`...), an empty entry or something that is not an address is refused with a message ("That is not a web link...") and nothing is added; what you typed stays so you can fix it.
 - Each link is a **row**, edited in place (every change is saved and can be undone): its **title**; its **kind** (Tutorial video, Reference video, Rehearsal recording, Document, Other; new links are Other); the **section** it is about (Whole dance, or one of the project's sections); the **part** it is about (Any part, or one of the parts); a **start time** for videos ("1:23", "83" or "1:02:03"; shown tidied as 1:23; empty means none); and its **web address**. The start time and the address are checked when you leave the field or press Enter: a good entry is saved (the address in standard form), a bad one puts back what was there. The start time is only shown, never added to the address.

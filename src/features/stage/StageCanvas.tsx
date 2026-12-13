@@ -6,7 +6,7 @@ import { readableOn } from '../../lib/color'
 import { snapToDevice } from '../../lib/devicePixels'
 import { useDevicePixelRatio } from '../../lib/useDevicePixelRatio'
 import { useElementSize } from '../../lib/useElementSize'
-import { partIdAt, sectionIndexAt } from '../../model/parts'
+import { dancerColorAt, sectionIndexAt } from '../../model/parts'
 import { positionsAt } from '../../model/playback'
 import type { Id } from '../../model/types'
 import { useCanvasTheme } from '../../theme/useCanvasTheme'
@@ -53,6 +53,7 @@ export function StageCanvas() {
   const stage = useProject((s) => s.stage)
   const dancers = useProject((s) => s.dancers)
   const formations = useProject((s) => s.formations)
+  const mode = useProject((s) => s.mode)
   const parts = useProject((s) => s.parts)
   const sections = useProject((s) => s.sections)
   const assignments = useProject((s) => s.assignments)
@@ -118,13 +119,12 @@ export function StageCanvas() {
     () =>
       new Map(
         dancers.map((d) => {
-          const partId = partIdAt(sections, parts, assignments, d.id, sectionStart)
-          const part = parts.find((p) => p.id === partId)
-          const fill = part ? theme.parts[part.color] : theme.unassigned
-          return [d.id, { fill, textColor: part ? readableOn(fill) : theme.dotText }] as const
+          const color = dancerColorAt({ mode, sections, parts, assignments }, d, sectionStart)
+          const fill = color ? theme.parts[color] : theme.unassigned
+          return [d.id, { fill, textColor: color ? readableOn(fill) : theme.dotText }] as const
         }),
       ),
-    [dancers, sections, parts, assignments, sectionStart, theme],
+    [dancers, mode, sections, parts, assignments, sectionStart, theme],
   )
 
   // Dots and labels scale with the stage, so they shrink on smaller screens.

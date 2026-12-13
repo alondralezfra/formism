@@ -128,7 +128,7 @@ describe('migrateProject', () => {
     const v4 = songDance // (the project as saved by data version 4)
     const p = migrateProject(4, structuredClone(v4))
     expect(p.resources).toEqual([])
-    const { resources: _added, notes: _laterMigration, ...rest } = p // (notes come from the next migration, v5 -> v6)
+    const { resources: _added, notes: _later, mode: _later2, ...rest } = p // (notes and mode come from the next migrations)
     expect(rest).toEqual(v4)
   })
 
@@ -145,12 +145,20 @@ describe('migrateProject', () => {
     }
     const p = migrateProject(5, structuredClone(v5))
     expect(p.notes).toEqual([])
-    const { notes: _added, ...rest } = p
+    const { notes: _added, mode: _later, ...rest } = p // (mode comes from the next migration, v6 -> v7)
     expect(rest).toEqual(v5)
   })
 
   it('v5 -> v6: does not share one list between projects', () => {
     expect(migrateProject(5, { name: 'a' }).notes).not.toBe(migrateProject(5, { name: 'b' }).notes)
+  })
+
+  it('v6 -> v7: every earlier project is a Full project, and nothing else changes', () => {
+    const v6 = { ...songDance, resources: [], notes: [] }
+    const p = migrateProject(6, structuredClone(v6))
+    expect(p.mode).toBe('full')
+    const { mode: _added, ...rest } = p
+    expect(rest).toEqual(v6)
   })
 
   it('v0 projects are carried all the way to the current version', () => {
@@ -160,6 +168,7 @@ describe('migrateProject', () => {
     expect(p.assignments['section-1']).toEqual({ d1: 'part-a' })
     expect(p.resources).toEqual([])
     expect(p.notes).toEqual([])
+    expect(p.mode).toBe('full')
   })
 
   it('leaves a current-version project unchanged', () => {

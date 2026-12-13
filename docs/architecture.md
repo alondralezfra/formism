@@ -96,7 +96,7 @@ Undo is a stack of earlier `Project` snapshots in `projectStore.history` (sessio
 
 ## Saved data
 
-`Project { name, stage, tempo, song, dancers[], formations[], parts[], sections[], assignments, resources[], notes[] }`.
+`Project { name, mode, stage, tempo, song, dancers[], formations[], parts[], sections[], assignments, resources[], notes[] }`. `Dancer { id, name, color? }`: `color` is used only by a Simple project (decisions/0042).
 
 - `tempo` is `{ bpm, startOffsetSec, changes[] }`. `changes` (`{ atCount, bpm }`) is always empty for now: the shape has room for tempo changes, but `countToSeconds` / `secondsToCount` do not read them yet, so nothing may add one until they do.
 - `song` is `null` or `{ name, durationSec, size, mime, hash }`. The audio file is **not** in the project: it is stored separately on the device and found by `hash` ([decisions/0013](decisions/0013-audio-and-timeline-architecture.md)).
@@ -119,6 +119,7 @@ Stored as `dance360:project:<id>` (the key keeps the app's old name on purpose: 
 | 4 | `song` (migrated projects get `null`) and `tempo.changes` (migrated projects get `[]`); bpm and start offset are kept |
 | 5 | `resources` (migrated projects get `[]`) |
 | 6 | `notes` (migrated projects get `[]`) |
+| 7 | `mode` (`'full'` or `'simple'`; every migrated project is `'full'`) |
 
 ## Planned (from the build order)
 

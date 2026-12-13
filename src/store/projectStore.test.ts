@@ -213,3 +213,26 @@ describe('formations', () => {
     expect(spot.x).toBeGreaterThan(0) // it started inside, and the move was cut back to the edge
   })
 })
+
+describe('Simple project dancers', () => {
+  beforeEach(() => {
+    useProject.setState({ ...createEmptyProject('Simple', 'simple'), status: 'ready', projectId: 'test' })
+  })
+
+  it('start with a colour of their own', () => {
+    state().addDancer('Maya')
+    expect(state().dancers[0].color).toBe('blue')
+  })
+
+  it('can be given another colour', () => {
+    state().addDancer('Maya')
+    state().setDancerColor(state().dancers[0].id, 'red')
+    expect(state().dancers[0].color).toBe('red')
+  })
+
+  it('in a Full project a dancer gets no colour of their own', () => {
+    useProject.setState({ ...createEmptyProject() })
+    state().addDancer('Maya')
+    expect(state().dancers[0].color).toBeUndefined()
+  })
+})

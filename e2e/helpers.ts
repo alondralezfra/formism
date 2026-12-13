@@ -28,9 +28,10 @@ export async function resetStorage(page: Page) {
 }
 
 /** Create a project from the home screen and wait for the stage editor. */
-export async function createProject(page: Page) {
+export async function createProject(page: Page, mode: 'full' | 'simple' = 'full') {
   await resetStorage(page)
   await page.getByRole('button', { name: '+ New project' }).click()
+  await page.getByRole('button', { name: mode === 'full' ? /^Full project/ : /^Simple project/ }).click()
   await page.waitForURL(/\/projects\/.+\/stage/)
   await expect(page.getByLabel('Project name')).toBeVisible()
 }

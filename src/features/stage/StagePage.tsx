@@ -22,6 +22,8 @@ export function StagePage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [notesDrawerOpen, setNotesDrawerOpen] = useState(false)
   const noteCount = useProject((s) => s.notes.length)
+  // A Simple project has no song, parts or notes beside the stage: just dancers and formations (decisions/0042).
+  const simple = useProject((s) => s.mode === 'simple')
   const notesOpen = useLayout((s) => s.notesOpen)
   const setNotesOpen = useLayout((s) => s.setNotesOpen)
   const sidebarOpen = useLayout((s) => s.sidebarOpen)
@@ -51,9 +53,11 @@ export function StagePage() {
         <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Dancers">
           <DancerPanel />
         </Drawer>
-        <Drawer open={notesDrawerOpen} onOpenChange={setNotesDrawerOpen} title="Notes" side="right">
-          <NotesPanel />
-        </Drawer>
+        {!simple && (
+          <Drawer open={notesDrawerOpen} onOpenChange={setNotesDrawerOpen} title="Notes" side="right">
+            <NotesPanel />
+          </Drawer>
+        )}
 
         <main className="relative min-w-0 flex-1">
           <Button
@@ -69,20 +73,24 @@ export function StagePage() {
             aria-expanded={sidebarOpen}
             onClick={() => setSidebarOpen(!sidebarOpen)}
           />
-          <PartLegend />
+          {!simple && <PartLegend />}
           <StageCanvas />
           {/* Notes: a button bottom left (opposite the formation bar's); it opens a drawer on a phone, a side panel on wide screens. */}
-          <Button className="absolute bottom-2 left-2 z-10 md:hidden" onClick={() => setNotesDrawerOpen(true)}>
-            Notes{noteCount > 0 && ` (${noteCount})`}
-          </Button>
-          <Button
-            className="absolute bottom-2 left-2 z-10 hidden md:inline-flex"
-            aria-expanded={notesOpen}
-            aria-controls="stage-notes-panel"
-            onClick={() => setNotesOpen(!notesOpen)}
-          >
-            {notesOpen ? 'Hide notes' : `Show notes${noteCount > 0 ? ` (${noteCount})` : ''}`}
-          </Button>
+          {!simple && (
+            <>
+              <Button className="absolute bottom-2 left-2 z-10 md:hidden" onClick={() => setNotesDrawerOpen(true)}>
+                Notes{noteCount > 0 && ` (${noteCount})`}
+              </Button>
+              <Button
+                className="absolute bottom-2 left-2 z-10 hidden md:inline-flex"
+                aria-expanded={notesOpen}
+                aria-controls="stage-notes-panel"
+                onClick={() => setNotesOpen(!notesOpen)}
+              >
+                {notesOpen ? 'Hide notes' : `Show notes${noteCount > 0 ? ` (${noteCount})` : ''}`}
+              </Button>
+            </>
+          )}
           {formationBarOpen ? (
             <IconButton
               className="absolute bottom-2 right-2 z-10"
@@ -104,15 +112,17 @@ export function StagePage() {
         </main>
 
         {/* Notes panel: a sidebar on the right on wide screens (hidden until asked for, and remembered); a drawer on a phone. */}
-        <aside
-          id="stage-notes-panel"
-          inert={!notesOpen}
-          className={cn('hidden shrink-0 overflow-hidden bg-surface md:block', SLIDE, notesOpen ? 'w-64 border-l border-border' : 'invisible w-0')}
-        >
-          <div className="h-full w-64">
-            <NotesPanel />
-          </div>
-        </aside>
+        {!simple && (
+          <aside
+            id="stage-notes-panel"
+            inert={!notesOpen}
+            className={cn('hidden shrink-0 overflow-hidden bg-surface md:block', SLIDE, notesOpen ? 'w-64 border-l border-border' : 'invisible w-0')}
+          >
+            <div className="h-full w-64">
+              <NotesPanel />
+            </div>
+          </aside>
+        )}
       </div>
 
       {/* Bottom bar. Animating the grid row between 1fr and 0fr slides it to its natural height. */}
@@ -127,9 +137,11 @@ export function StagePage() {
         {/* Never more than 40% of the window: on a short window (a zoomed-in laptop, a phone held sideways) the stage
             keeps most of the screen and the bar scrolls inside itself. (Clipping is also what lets it collapse to nothing.) */}
         <div className="max-h-[40dvh] min-h-0 overflow-y-auto overscroll-contain">
-          <div className="px-2">
-            <TransportBar compact />
-          </div>
+          {!simple && (
+            <div className="px-2">
+              <TransportBar compact />
+            </div>
+          )}
           <FormationStrip />
         </div>
       </footer>
