@@ -13,6 +13,7 @@ test('the deployed site loads, makes a project that survives a reload, and logs 
   await page.goto('/')
   await expect(page).toHaveTitle('Formism')
   await page.getByRole('button', { name: '+ New project' }).click()
+  await page.getByRole('button', { name: /^Full project/ }).click() // the button asks which kind of project (decisions/0042)
   await page.waitForURL(/\/projects\/.+\/stage/)
 
   const name = page.getByLabel('Project name')

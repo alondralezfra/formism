@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Fixed (Smoke test of the deployed site)
+- **The post-deploy smoke test failed after Simple projects were added:** it clicked `+ New project` and waited for the stage, but the button now asks Full or Simple first. It now chooses Full project. The app was not broken; only the check. (The earlier change searched `src/` and `e2e/` for that click and missed `smoke/`.)
+
 ### Added (Simple projects)
 - **Two kinds of project.** `+ New project` now asks **Full project** (as before) or **Simple project**: just an ordered list of formations to place your dancers in, with no song, playback, counts, sections or parts. A Simple project has the **Stage, Cast and Resources** tabs only (a link to Overview or Song goes to the stage), no play bar, legend or notes panel on the stage, no Set / Count / Travel counts boxes, and links and notes are always about the whole dance.
 - **A dancer's own colour.** In a Simple project, pressing the circle beside a dancer's name (on the Cast tab, or in the stage's dancer list) opens the eight colours; the dot on the stage follows it. New dancers start blue. One rule, `dancerColorAt`, says which colour a dancer is drawn in for both kinds of project.
