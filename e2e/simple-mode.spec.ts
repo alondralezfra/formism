@@ -39,3 +39,27 @@ test.describe('simple project', () => {
     await expect(tabs.getByRole('link')).toHaveText(['Overview', 'Stage', 'Cast & Parts', 'Song', 'Resources'])
   })
 })
+
+test('a Simple project can be upgraded to Full, keeping the colours, and the tabs follow', async ({ page }) => {
+  await createProject(page, 'simple')
+  await addDancer(page, 'Maya')
+  await page.getByRole('button', { name: 'Colour of Maya: Blue' }).click()
+  await page.getByRole('button', { name: 'Red', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'Cast', exact: true }).click()
+
+  page.once('dialog', (d) => void d.dismiss())
+  await page.getByRole('button', { name: 'Upgrade to Full project' }).click()
+  await expect(page.getByRole('button', { name: 'Upgrade to Full project' })).toBeVisible() // cancelled: still Simple
+
+  page.once('dialog', (d) => void d.accept())
+  await page.getByRole('button', { name: 'Upgrade to Full project' }).click()
+  const tabs = page.getByRole('navigation', { name: 'Project sections' })
+  await expect(tabs.getByRole('link')).toHaveText(['Overview', 'Stage', 'Cast & Parts', 'Song', 'Resources'])
+  await expect(page.getByLabel('Name of part 1')).toHaveValue('Red')
+  await page.getByRole('link', { name: 'Stage' }).click()
+  await expectDotColor(page, FIRST_SPOT, RED) // the stage looks the same after the upgrade
+  await waitForSaved(page)
+  await page.reload()
+  await expect(tabs.getByRole('link')).toHaveText(['Overview', 'Stage', 'Cast & Parts', 'Song', 'Resources'])
+})

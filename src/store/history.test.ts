@@ -313,3 +313,33 @@ describe('with autosave', () => {
     expect(state().saveState).toBe('saved')
   })
 })
+
+describe('upgrading a Simple project to Full', () => {
+  const openSimple = () =>
+    useProject.setState({ ...createEmptyProject('Simple', 'simple'), projectId: 'p1', status: 'ready', saveState: 'saved' })
+
+  it('is one undo step that brings back the Simple project exactly', () => {
+    openSimple()
+    state().addDancer('Maya')
+    state().setDancerColor(state().dancers[0].id, 'red')
+    const before = state().history.past.length
+    state().upgradeToFull()
+    expect(state().mode).toBe('full')
+    expect(state().parts.map((p) => p.name)).toEqual(['Red'])
+    expect(state().history.past.length).toBe(before + 1)
+    state().undo()
+    expect(state().mode).toBe('simple')
+    expect(state().dancers[0].color).toBe('red')
+    expect(state().parts.map((p) => p.name)).toEqual(['Everyone'])
+    state().redo()
+    expect(state().mode).toBe('full')
+  })
+
+  it('does nothing to a Full project', () => {
+    const before = state().parts
+    state().upgradeToFull()
+    expect(state().mode).toBe('full')
+    expect(state().parts).toBe(before)
+    expect(state().history.past).toHaveLength(0)
+  })
+})
