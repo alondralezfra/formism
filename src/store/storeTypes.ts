@@ -40,6 +40,8 @@ export interface ProjectSlice extends Pick<Project, 'name' | 'mode' | 'stage' | 
    * update, so attaching a song and the tempo estimated from it are one undo step.
    */
   setSong: (song: Song | null, tempo?: TempoMap) => void
+  /** Turns a Simple project into a Full one (decisions/0042), as one undo step. Does nothing to a Full project. */
+  upgradeToFull: () => void
 }
 
 export interface RosterSlice {

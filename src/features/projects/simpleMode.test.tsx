@@ -75,6 +75,40 @@ describe('the tabs', () => {
   })
 })
 
+describe('upgrading to Full', () => {
+  const upgradeButton = () => screen.getByRole('button', { name: 'Upgrade to Full project' })
+
+  it('asks first, and does nothing if you cancel', async () => {
+    open('simple')
+    s().addDancer('Maya')
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    render(<CastPage />, { wrapper: MemoryRouter })
+    await userEvent.setup().click(upgradeButton())
+    expect(ask).toHaveBeenCalledOnce()
+    expect(s().mode).toBe('simple')
+  })
+
+  it('turns the project into a Full one, with a part for each colour, when you agree', async () => {
+    open('simple')
+    s().addDancer('Maya')
+    s().setDancerColor(s().dancers[0].id, 'green')
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<CastPage />, { wrapper: MemoryRouter })
+    await userEvent.setup().click(upgradeButton())
+    expect(s().mode).toBe('full')
+    expect(s().parts.map((p) => p.name)).toEqual(['Green'])
+    // the same screen now shows a Full project's Cast & Parts
+    expect(screen.queryByRole('button', { name: 'Upgrade to Full project' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Name of part 1')).toHaveValue('Green')
+  })
+
+  it('is not offered on a Full project', () => {
+    open('full')
+    render(<CastPage />, { wrapper: MemoryRouter })
+    expect(screen.queryByRole('button', { name: 'Upgrade to Full project' })).not.toBeInTheDocument()
+  })
+})
+
 describe('the stage', () => {
   it('has no legend, notes or playback controls, but keeps the dancers and formations', () => {
     open('simple')

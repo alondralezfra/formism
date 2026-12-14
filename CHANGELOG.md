@@ -4,6 +4,12 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Upgrade a Simple project to Full)
+- **A Simple project's Cast tab has an "Upgrade to Full project" button.** It asks first, then makes the project a Full one: each colour in use becomes a part (named Blue, Red...) holding the dancers who had it, so the stage looks the same, and the song, counts, sections, parts and Overview appear. It is one undo step (until you leave the project); a Full project cannot go back to Simple. A dancer with no colour is left without a part. No saved-data change (the Simple project already kept counts and sections). Tested in `model/upgrade.test.ts`, the store (undo and redo), the Cast screen and a real browser (`e2e/simple-mode.spec.ts`). Decision 0042 updated.
+
+### Fixed (A flaky test)
+- **`App.test.tsx` failed in the full test run** (it passed alone): it waited the default one second for the update notice's on-demand code, which can take about two seconds when 100 test files run at once. It now waits up to four. The assertion is unchanged.
+
 ### Fixed (Smoke test of the deployed site)
 - **The post-deploy smoke test failed after Simple projects were added:** it clicked `+ New project` and waited for the stage, but the button now asks Full or Simple first. It now chooses Full project. The app was not broken; only the check. (The earlier change searched `src/` and `e2e/` for that click and missed `smoke/`.)
 

@@ -19,6 +19,8 @@ describe('App', () => {
     const { default: App } = await import('./App')
     render(<App />)
     expect(screen.getByText('the app')).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: 'Reload' })).toBeInTheDocument()
+    // The notice's code is fetched on demand; in the full run (100 test files at once, with coverage) that import can take over
+    // the default one second to resolve, so wait for it the way a slow connection would (the test's own limit is 5 s).
+    expect(await screen.findByRole('button', { name: 'Reload' }, { timeout: 4000 })).toBeInTheDocument()
   })
 })

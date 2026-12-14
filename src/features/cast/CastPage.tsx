@@ -3,14 +3,18 @@ import { AssignmentGrid } from './AssignmentGrid'
 import { DancerPanel } from './DancerPanel'
 import { PartsEditor } from './PartsEditor'
 import { SectionsEditor } from './SectionsEditor'
+import { UpgradeToFull } from './UpgradeToFull'
 
 export function CastPage() {
   const mode = useProject((s) => s.mode)
   // A Simple project has no parts or sections: the Cast tab is just the dancer list, where each dancer's colour is picked.
   if (mode === 'simple') {
     return (
-      <div className="mx-auto min-h-0 w-full max-w-md flex-1">
-        <DancerPanel />
+      <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col">
+        <UpgradeToFull />
+        <div className="min-h-0 flex-1">
+          <DancerPanel />
+        </div>
       </div>
     )
   }
