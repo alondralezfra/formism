@@ -11,6 +11,7 @@ import { PartLegend } from '../cast/PartLegend'
 import { TransportBar } from '../transport/TransportBar'
 import { FormationStrip } from './FormationStrip'
 import { NotesPanel } from './NotesPanel'
+import { PathControls } from './PathControls'
 import { StageCanvas } from './StageCanvas'
 
 // Panels slide away (width / row height animate) so the stage can use the room.
@@ -73,6 +74,7 @@ export function StagePage() {
             aria-expanded={sidebarOpen}
             onClick={() => setSidebarOpen(!sidebarOpen)}
           />
+          <PathControls className="absolute left-2 top-14 z-10 flex flex-wrap items-center gap-1 md:left-14 md:top-2" />
           {!simple && <PartLegend />}
           <StageCanvas />
           {/* Notes: a button bottom left (opposite the formation bar's); it opens a drawer on a phone, a side panel on wide screens. */}

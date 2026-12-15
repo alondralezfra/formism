@@ -4,6 +4,10 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Paths: arrows for the selected dancers' moves)
+- **A "Show paths" toggle over the stage** (off by default). With it on, each *selected* dancer gets an arrow: a faint ghost dot where they were, and a line with a head, in their colour, to where they are. **Into this** shows the move from the previous formation, **Out to next** the move to the next one; both choices are remembered on this device. Nothing is drawn with nobody selected, for a dancer who hardly moves, into the first formation, out of the last, or while the song plays. It works in Simple and Full projects, and the arrow moves when you drop a dot, not while you drag it.
+- No saved-data change: the arrows are drawn from the formations' positions, the ones the dots already travel between. Two device preferences (`pathsShown`, `pathsDirection`) were added. Decision 0043. Tested in `model/travel.test.ts`, `PathControls.test.tsx`, the canvas test and a real browser (`e2e/paths.spec.ts`). Shaping a path (waypoints, curves) is not built.
+
 ### Added (Upgrade a Simple project to Full)
 - **A Simple project's Cast tab has an "Upgrade to Full project" button.** It asks first, then makes the project a Full one: each colour in use becomes a part (named Blue, Red...) holding the dancers who had it, so the stage looks the same, and the song, counts, sections, parts and Overview appear. It is one undo step (until you leave the project); a Full project cannot go back to Simple. A dancer with no colour is left without a part. No saved-data change (the Simple project already kept counts and sections). Tested in `model/upgrade.test.ts`, the store (undo and redo), the Cast screen and a real browser (`e2e/simple-mode.spec.ts`). Decision 0042 updated.
 

@@ -7,6 +7,8 @@ import { snapToDevice } from '../../lib/devicePixels'
 import { useDevicePixelRatio } from '../../lib/useDevicePixelRatio'
 import { useElementSize } from '../../lib/useElementSize'
 import { dancerColorAt, sectionIndexAt } from '../../model/parts'
+import { travelLegs } from '../../model/travel'
+import { useLayout } from '../../store/layoutStore'
 import { positionsAt } from '../../model/playback'
 import type { Id } from '../../model/types'
 import { useCanvasTheme } from '../../theme/useCanvasTheme'
@@ -20,6 +22,7 @@ import { useBoxSelect } from './useBoxSelect'
 import { useDotMotion } from './useDotMotion'
 import { useGroupDrag } from './useGroupDrag'
 import { usePlayhead } from './usePlayhead'
+import { TravelPaths } from './TravelPaths'
 import { useSwapSlide } from './useSwapSlide'
 
 /** Dot diameter in feet. Kept below the grid spacing (2 ft) so a dot always fits in a grid square. */
@@ -135,6 +138,15 @@ export function StageCanvas() {
   const selected = useMemo(() => new Set(selectedDancerIds.filter((id) => dancers.some((d) => d.id === id))), [selectedDancerIds, dancers])
   const pair = selected.size === 2 ? [...selected] : null
 
+  // Arrows for the selected dancers' move into this formation or out of it, when the person turned them on (not while the song plays).
+  const pathsShown = useLayout((s) => s.pathsShown)
+  const pathsDirection = useLayout((s) => s.pathsDirection)
+  const legs = useMemo(
+    () => (pathsShown && !playing ? travelLegs(formations, formation.id, pathsDirection, [...selected]) : []),
+    [pathsShown, playing, formations, formation.id, pathsDirection, selected],
+  )
+  const fills = useMemo(() => new Map([...looks].map(([id, look]) => [id, look.fill])), [looks])
+
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden">
       {size.width > 0 && (
@@ -153,6 +165,7 @@ export function StageCanvas() {
           <StageFloor layout={layout} stage={stage} theme={theme} dpr={dpr} />
 
           <Layer ref={dancerLayerRef}>
+            {legs.length > 0 && <TravelPaths legs={legs} toPx={toDotPx} radius={radius} fills={fills} fallback={theme.unassigned} />}
             {dancers.map((d) => {
               const pos = resting[d.id]
               if (!pos) return null
