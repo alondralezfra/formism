@@ -3,6 +3,7 @@ import { act, render, screen } from '@testing-library/react'
 import { useImperativeHandle, useLayoutEffect, type ReactNode, type Ref } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEmptyProject } from '../../model/project'
+import { useLayout } from '../../store/layoutStore'
 import { useProject } from '../../store/projectStore'
 import { useUi } from '../../store/uiStore'
 
@@ -19,6 +20,9 @@ const dots = vi.hoisted(() => ({
 vi.mock('react-konva', () => ({
   Stage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Rect: () => null,
+  Group: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  Circle: () => <i data-testid="ghost" />,
+  Arrow: ({ points }: { points: number[] }) => <b data-testid="arrow" data-points={points.join(',')} />,
   Layer: ({ children, ref }: { children?: ReactNode; ref?: Ref<unknown> }) => {
     useImperativeHandle(ref, () => ({ batchDraw: () => {}, getLayers: () => [] }))
     return <div>{children}</div>
@@ -294,5 +298,59 @@ describe('StageCanvas selection', () => {
     expect(after[1].positions).toEqual(before[1].positions)
     expect(useUi.getState().selectedDancerIds).toEqual(['d0', 'd1'])
     expect(pause).toHaveBeenCalled()
+  })
+
+  describe('paths (arrows for the selected dancers)', () => {
+    const arrows = () => screen.queryAllByTestId('arrow')
+    const show = (direction: 'into' | 'out') => useLayout.setState({ pathsShown: true, pathsDirection: direction })
+    afterEach(() => useLayout.setState({ pathsShown: false, pathsDirection: 'into' }))
+
+    it('draws nothing while they are off, even with dancers selected', () => {
+      open(3)
+      act(() => useUi.getState().selectFormation('f2'))
+      render(<StageCanvas />)
+      act(() => useUi.getState().selectDancers(['d0', 'd1']))
+      expect(arrows()).toHaveLength(0)
+    })
+
+    it('draws an arrow and a ghost dot only for each selected dancer', () => {
+      open(3)
+      show('into')
+      act(() => useUi.getState().selectFormation('f2'))
+      render(<StageCanvas />)
+      expect(arrows()).toHaveLength(0) // nobody selected
+      act(() => useUi.getState().selectDancers(['d0', 'd2']))
+      expect(arrows()).toHaveLength(2)
+      expect(screen.getAllByTestId('ghost')).toHaveLength(2)
+    })
+
+    it('has nothing into the first formation, but the move out of it to the next', () => {
+      open(2)
+      act(() => useUi.getState().selectDancers(['d0']))
+      show('into')
+      render(<StageCanvas />)
+      expect(arrows()).toHaveLength(0)
+      act(() => show('out'))
+      expect(arrows()).toHaveLength(1)
+    })
+
+    it('has nothing out of the last formation', () => {
+      open(2)
+      show('out')
+      act(() => useUi.getState().selectFormation('f2'))
+      render(<StageCanvas />)
+      act(() => useUi.getState().selectDancers(['d0']))
+      expect(arrows()).toHaveLength(0)
+    })
+
+    it('hides the arrows while the song plays', () => {
+      open(2)
+      show('out')
+      act(() => useUi.getState().selectDancers(['d0']))
+      render(<StageCanvas />)
+      expect(arrows()).toHaveLength(1)
+      act(() => useTransport.setState({ playing: true }))
+      expect(arrows()).toHaveLength(0)
+    })
   })
 })

@@ -1,4 +1,5 @@
 import { MAX_SPEAKER_DELAY_MS } from '../model/calibration'
+import type { TravelDirection } from '../model/travel'
 
 // Per-device preferences (which panels are open, how late this device's speaker is). Deliberately
 // NOT part of a project: they describe this person's screen and speaker, not the dance, so they
@@ -11,6 +12,10 @@ export interface DevicePreferences {
   notesOpen: boolean
   /** Bottom formation bar open. */
   formationBarOpen: boolean
+  /** Arrows on the stage for the selected dancers' moves. */
+  pathsShown: boolean
+  /** Which move the arrows show: into the formation being edited, or out of it to the next. */
+  pathsDirection: TravelDirection
   /** How much later than the song's position this device's speaker sounds, in ms (Bluetooth is 150 to 300). */
   speakerDelayMs: number
 }
@@ -19,6 +24,8 @@ export const DEFAULT_DEVICE_PREFERENCES: DevicePreferences = {
   sidebarOpen: true,
   notesOpen: false,
   formationBarOpen: true,
+  pathsShown: false,
+  pathsDirection: 'into',
   speakerDelayMs: 0,
 }
 
@@ -47,6 +54,8 @@ export function loadDevicePreferences(): DevicePreferences {
           typeof raw.formationBarOpen === 'boolean'
             ? raw.formationBarOpen
             : DEFAULT_DEVICE_PREFERENCES.formationBarOpen,
+        pathsShown: typeof raw.pathsShown === 'boolean' ? raw.pathsShown : DEFAULT_DEVICE_PREFERENCES.pathsShown,
+        pathsDirection: raw.pathsDirection === 'out' || raw.pathsDirection === 'into' ? raw.pathsDirection : DEFAULT_DEVICE_PREFERENCES.pathsDirection,
         speakerDelayMs:
           typeof raw.speakerDelayMs === 'number' && Number.isFinite(raw.speakerDelayMs)
             ? Math.min(Math.max(Math.round(raw.speakerDelayMs), 0), MAX_SPEAKER_DELAY_MS)
