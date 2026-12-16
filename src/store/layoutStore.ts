@@ -12,11 +12,14 @@ interface LayoutState {
   /** Arrows on the stage for the selected dancers' moves, and which move they show. */
   pathsShown: boolean
   pathsDirection: TravelDirection
+  /** The person has seen an arrow for a selected dancer, so the "select dancers" hint can stop. */
+  pathsHintLearned: boolean
   setSidebarOpen: (open: boolean) => void
   setNotesOpen: (open: boolean) => void
   setFormationBarOpen: (open: boolean) => void
   setPathsShown: (shown: boolean) => void
   setPathsDirection: (direction: TravelDirection) => void
+  learnPathsHint: () => void
 }
 
 export const useLayout = create<LayoutState>()((set, get) => {
@@ -30,6 +33,7 @@ export const useLayout = create<LayoutState>()((set, get) => {
     formationBarOpen: loadDevicePreferences().formationBarOpen,
     pathsShown: loadDevicePreferences().pathsShown,
     pathsDirection: loadDevicePreferences().pathsDirection,
+    pathsHintLearned: loadDevicePreferences().pathsHintLearned,
     setSidebarOpen: (open) => {
       set({ sidebarOpen: open })
       remember()
@@ -49,6 +53,10 @@ export const useLayout = create<LayoutState>()((set, get) => {
     setPathsDirection: (pathsDirection) => {
       set({ pathsDirection })
       saveDevicePreferences({ pathsDirection })
+    },
+    learnPathsHint: () => {
+      set({ pathsHintLearned: true })
+      saveDevicePreferences({ pathsHintLearned: true })
     },
   }
 })

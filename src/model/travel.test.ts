@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_TRAVEL_FEET, travelLegs, trimSegment } from './travel'
+import { MIN_TRAVEL_FEET, pathsHint, travelLegs, trimSegment } from './travel'
 import type { Formation } from './types'
 
 const formation = (id: string, count: number, positions: Formation['positions']): Formation => ({
@@ -70,5 +70,31 @@ describe('trimSegment', () => {
     expect(trimSegment({ x: 0, y: 0 }, { x: 4, y: 0 }, 2, 2)).toBeNull()
     expect(trimSegment({ x: 0, y: 0 }, { x: 1, y: 0 }, 2, 2)).toBeNull()
     expect(trimSegment({ x: 1, y: 1 }, { x: 1, y: 1 }, 0, 0)).toBeNull()
+  })
+})
+
+describe('pathsHint', () => {
+  it('asks you to select someone when nobody is selected', () => {
+    expect(pathsHint(list, 'two', 'into', [])).toBe('Select dancers to see their paths.')
+  })
+
+  it('leaves that line out once the person has learned it, but still explains the other causes', () => {
+    expect(pathsHint(list, 'two', 'into', [], false)).toBeNull()
+    expect(pathsHint(list, 'two', 'into', ['b'], false)).toBe('This dancer does not move here.')
+  })
+
+  it('says there is no move into the first formation or out of the last', () => {
+    expect(pathsHint(list, 'one', 'into', ['a'])).toMatch(/first formation/)
+    expect(pathsHint(list, 'three', 'out', ['a'])).toMatch(/last formation/)
+  })
+
+  it('says when the selected dancers do not move', () => {
+    expect(pathsHint(list, 'two', 'into', ['b'])).toBe('This dancer does not move here.')
+    expect(pathsHint(list, 'two', 'into', ['b', 'c'])).toBe('These dancers do not move here.')
+  })
+
+  it('says nothing when there is an arrow to see', () => {
+    expect(pathsHint(list, 'two', 'into', ['a'])).toBeNull()
+    expect(pathsHint(list, 'two', 'into', ['a', 'b'])).toBeNull() // b stays, but a moves
   })
 })

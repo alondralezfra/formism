@@ -16,6 +16,8 @@ export interface DevicePreferences {
   pathsShown: boolean
   /** Which move the arrows show: into the formation being edited, or out of it to the next. */
   pathsDirection: TravelDirection
+  /** The person has seen paths drawn for a selected dancer once, so the "select dancers" hint is not shown again. */
+  pathsHintLearned: boolean
   /** How much later than the song's position this device's speaker sounds, in ms (Bluetooth is 150 to 300). */
   speakerDelayMs: number
 }
@@ -26,6 +28,7 @@ export const DEFAULT_DEVICE_PREFERENCES: DevicePreferences = {
   formationBarOpen: true,
   pathsShown: false,
   pathsDirection: 'into',
+  pathsHintLearned: false,
   speakerDelayMs: 0,
 }
 
@@ -56,6 +59,8 @@ export function loadDevicePreferences(): DevicePreferences {
             : DEFAULT_DEVICE_PREFERENCES.formationBarOpen,
         pathsShown: typeof raw.pathsShown === 'boolean' ? raw.pathsShown : DEFAULT_DEVICE_PREFERENCES.pathsShown,
         pathsDirection: raw.pathsDirection === 'out' || raw.pathsDirection === 'into' ? raw.pathsDirection : DEFAULT_DEVICE_PREFERENCES.pathsDirection,
+        pathsHintLearned:
+          typeof raw.pathsHintLearned === 'boolean' ? raw.pathsHintLearned : DEFAULT_DEVICE_PREFERENCES.pathsHintLearned,
         speakerDelayMs:
           typeof raw.speakerDelayMs === 'number' && Number.isFinite(raw.speakerDelayMs)
             ? Math.min(Math.max(Math.round(raw.speakerDelayMs), 0), MAX_SPEAKER_DELAY_MS)

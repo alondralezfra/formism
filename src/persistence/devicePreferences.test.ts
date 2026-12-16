@@ -12,18 +12,18 @@ beforeEach(() => localStorage.clear())
 
 describe('device preferences', () => {
   it('defaults to everything open', () => {
-    expect(loadDevicePreferences()).toEqual({ sidebarOpen: true, notesOpen: false, formationBarOpen: true, pathsShown: false, pathsDirection: 'into', speakerDelayMs: 0 })
+    expect(loadDevicePreferences()).toEqual({ sidebarOpen: true, notesOpen: false, formationBarOpen: true, pathsShown: false, pathsDirection: 'into', pathsHintLearned: false, speakerDelayMs: 0 })
   })
 
   it('round-trips', () => {
-    saveDevicePreferences({ sidebarOpen: false, notesOpen: true, formationBarOpen: true, pathsShown: true, pathsDirection: 'out', speakerDelayMs: 220 })
-    expect(loadDevicePreferences()).toEqual({ sidebarOpen: false, notesOpen: true, formationBarOpen: true, pathsShown: true, pathsDirection: 'out', speakerDelayMs: 220 })
+    saveDevicePreferences({ sidebarOpen: false, notesOpen: true, formationBarOpen: true, pathsShown: true, pathsDirection: 'out', pathsHintLearned: true, speakerDelayMs: 220 })
+    expect(loadDevicePreferences()).toEqual({ sidebarOpen: false, notesOpen: true, formationBarOpen: true, pathsShown: true, pathsDirection: 'out', pathsHintLearned: true, speakerDelayMs: 220 })
   })
 
   it('saving one setting leaves the others as they were saved', () => {
     saveDevicePreferences({ speakerDelayMs: 180 })
     saveDevicePreferences({ sidebarOpen: false })
-    expect(loadDevicePreferences()).toEqual({ sidebarOpen: false, notesOpen: false, formationBarOpen: true, pathsShown: false, pathsDirection: 'into', speakerDelayMs: 180 })
+    expect(loadDevicePreferences()).toEqual({ sidebarOpen: false, notesOpen: false, formationBarOpen: true, pathsShown: false, pathsDirection: 'into', pathsHintLearned: false, speakerDelayMs: 180 })
   })
 
   it('saving over unreadable or oddly shaped storage starts clean, and writes only what it was given', () => {
@@ -49,7 +49,7 @@ describe('device preferences', () => {
     localStorage.setItem(KEY, '{not json')
     expect(loadDevicePreferences()).toEqual(DEFAULT_DEVICE_PREFERENCES)
     localStorage.setItem(KEY, JSON.stringify({ sidebarOpen: 'no', notesOpen: 1, formationBarOpen: false }))
-    expect(loadDevicePreferences()).toEqual({ sidebarOpen: true, notesOpen: false, formationBarOpen: false, pathsShown: false, pathsDirection: 'into', speakerDelayMs: 0 })
+    expect(loadDevicePreferences()).toEqual({ sidebarOpen: true, notesOpen: false, formationBarOpen: false, pathsShown: false, pathsDirection: 'into', pathsHintLearned: false, speakerDelayMs: 0 })
     localStorage.setItem(KEY, 'null')
     expect(loadDevicePreferences()).toEqual(DEFAULT_DEVICE_PREFERENCES)
   })
@@ -57,6 +57,7 @@ describe('device preferences', () => {
   it('has the paths off, showing the move into the formation, until the person changes it', () => {
     expect(DEFAULT_DEVICE_PREFERENCES.pathsShown).toBe(false)
     expect(DEFAULT_DEVICE_PREFERENCES.pathsDirection).toBe('into')
+    expect(DEFAULT_DEVICE_PREFERENCES.pathsHintLearned).toBe(false)
   })
 
   it('ignores a wrongly typed paths setting and keeps a valid one', () => {
