@@ -15,8 +15,9 @@ interface TravelPathsProps {
   fallback: string
 }
 
-/** Where an arrow stops short of a dot, so its head is not hidden under it (pixels). */
-const GAP = 3
+/** How far an arrow starts from the dot it leaves, and stops short of the dot its head points at (pixels, beyond the dot's edge). */
+const GAP_TAIL = 3
+const GAP_HEAD = 8
 
 /**
  * The selected dancers' moves as arrows: a faint ghost dot where they were (or will be), and a line with a head in the
@@ -30,7 +31,7 @@ export const TravelPaths = memo(function TravelPaths({ legs, toPx, radius, fills
         const from = toPx(leg.from.x, leg.from.y)
         const to = toPx(leg.to.x, leg.to.y)
         const ghost = toPx(leg.ghost.x, leg.ghost.y)
-        const line = trimSegment(from, to, radius + GAP, radius + GAP)
+        const line = trimSegment(from, to, radius + GAP_TAIL, radius + GAP_HEAD)
         return (
           <Group key={leg.id}>
             <Circle x={ghost.x} y={ghost.y} radius={radius} fill={color} opacity={0.3} />

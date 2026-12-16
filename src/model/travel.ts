@@ -39,6 +39,29 @@ export function travelLegs(formations: Formation[], currentId: Id, direction: Tr
 }
 
 /**
+ * Why no arrow is showing, in words, or null when there is at least one. Turning paths on and seeing nothing
+ * is confusing, and each cause has a different cure (select someone, go to another formation).
+ */
+export function pathsHint(
+  formations: Formation[],
+  currentId: Id,
+  direction: TravelDirection,
+  dancerIds: Id[],
+  /** False once the person has learned that paths need a selected dancer: that line is then left out. */
+  askToSelect = true,
+): string | null {
+  if (dancerIds.length === 0) return askToSelect ? 'Select dancers to see their paths.' : null
+  const index = formations.findIndex((f) => f.id === currentId)
+  if (!formations[direction === 'into' ? index - 1 : index + 1]) {
+    return direction === 'into' ? 'This is the first formation, so no move leads into it.' : 'This is the last formation, so no move leads out of it.'
+  }
+  if (travelLegs(formations, currentId, direction, dancerIds).length === 0) {
+    return dancerIds.length === 1 ? 'This dancer does not move here.' : 'These dancers do not move here.'
+  }
+  return null
+}
+
+/**
  * The line from `from` to `to` shortened by `gapFrom` at the start and `gapTo` at the end (so an arrow stops at the
  * edge of a dot instead of running under it), or null when nothing is left to draw.
  */

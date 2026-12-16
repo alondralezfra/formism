@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Fixed (Paths: say why no arrow is showing)
+- **Turning on "Show paths" with nobody selected drew nothing, and nothing said why.** Arrows are only drawn for selected dancers (as decided), so a line under the buttons now explains: "Select dancers to see their paths." (this one disappears for good on that device once you have seen a path), or that this is the first formation (for Into this) or the last (for Out to next), or that the selected dancers do not move here. It disappears as soon as there is an arrow to see. **The arrow head now stops a few pixels short of the dot it points at**, so it no longer touches it. Tested in `model/travel.test.ts` and `PathControls.test.tsx`.
+
 ### Added (Paths: arrows for the selected dancers' moves)
 - **A "Show paths" toggle over the stage** (off by default). With it on, each *selected* dancer gets an arrow: a faint ghost dot where they were, and a line with a head, in their colour, to where they are. **Into this** shows the move from the previous formation, **Out to next** the move to the next one; both choices are remembered on this device. Nothing is drawn with nobody selected, for a dancer who hardly moves, into the first formation, out of the last, or while the song plays. It works in Simple and Full projects, and the arrow moves when you drop a dot, not while you drag it.
 - No saved-data change: the arrows are drawn from the formations' positions, the ones the dots already travel between. Two device preferences (`pathsShown`, `pathsDirection`) were added. Decision 0043. Tested in `model/travel.test.ts`, `PathControls.test.tsx`, the canvas test and a real browser (`e2e/paths.spec.ts`). Shaping a path (waypoints, curves) is not built.
