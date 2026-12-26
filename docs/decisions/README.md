@@ -67,3 +67,4 @@ What becomes easier, what becomes harder, what to watch for. Alternatives consid
 | [0043](0043-paths-as-arrows-for-the-selected-dancers.md) | Paths: arrows for the selected dancers' moves, drawn from the saved positions |
 | [0042](0042-simple-and-full-project-modes.md) | Simple and Full project modes (a `mode` on the project, a colour per dancer, fewer tabs) |
 | [0044](0044-printing-formations-with-the-browser.md) | The formations PDF is a print view saved through the browser's print dialog, no PDF library |
+| [0045](0045-notes-that-belong-to-a-formation.md) | Notes can belong to a formation (follow it, deleted with it) and are written and edited beside the stage |

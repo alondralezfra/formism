@@ -109,12 +109,12 @@ describe('adding a note', () => {
     ])
   })
 
-  it('offers the whole dance, each section, and a count; and any part and each part', () => {
+  it('offers the whole dance, each section, a count and each formation; and any part and each part', () => {
     s().addSection()
     s().addPart()
     render(<ResourcesPage />)
     const options = (el: HTMLElement) => within(el).getAllByRole('option').map((o) => o.textContent)
-    expect(options(about('the new note'))).toEqual(['Whole dance', 'Section 1', 'Section 2', 'A count'])
+    expect(options(about('the new note'))).toEqual(['Whole dance', 'Section 1', 'Section 2', 'A count', 'Formation 1'])
     expect(options(screen.getByLabelText('Part of the new note'))).toEqual(['Any part', 'Everyone', 'Part A'])
   })
 })

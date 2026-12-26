@@ -4,7 +4,7 @@ import { MAX_NOTE_LENGTH } from '../../model/notes'
 import type { Note, Part, Section } from '../../model/types'
 import { useProject } from '../../store/projectStore'
 import { AnchorFields } from './AnchorFields'
-import { PartSelect } from './PartSelect'
+import { PartSelect } from '../../components/PartSelect'
 
 interface NoteRowProps {
   note: Note
@@ -16,7 +16,8 @@ interface NoteRowProps {
 
 /** One note: its text, what it is about, and which part, all edited in place. */
 export function NoteRow({ note, number, sections, parts }: NoteRowProps) {
-  // A Simple project has no sections or parts, so a link or note is always about the whole dance (decisions/0042).
+  // A Simple project has no sections or parts: a note there is about the whole dance or a formation (decisions/0042).
+  const formations = useProject((s) => s.formations)
   const simple = useProject((s) => s.mode === 'simple')
   const updateNote = useProject((s) => s.updateNote)
   const removeNote = useProject((s) => s.removeNote)
@@ -31,9 +32,14 @@ export function NoteRow({ note, number, sections, parts }: NoteRowProps) {
         rows={2}
       />
       <div className="flex flex-wrap items-center gap-2">
-        {!simple && (
-          <AnchorFields anchor={note.anchor} onChange={(anchor) => updateNote(note.id, { anchor })} sections={sections} label={`note ${number}`} />
-        )}
+        <AnchorFields
+          anchor={note.anchor}
+          onChange={(anchor) => updateNote(note.id, { anchor })}
+          sections={sections}
+          formations={formations}
+          simple={simple}
+          label={`note ${number}`}
+        />
         {!simple && <PartSelect parts={parts} value={note.partId} onChange={(partId) => updateNote(note.id, { partId })} label={`Part of note ${number}`} />}
         <IconButton
           variant="danger-ghost"

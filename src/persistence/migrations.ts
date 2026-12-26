@@ -13,8 +13,9 @@ import type { Project } from '../model/types'
 //   v5  project has `resources` (links to videos and documents; empty until some are added)
 //   v6  project has `notes` (empty until some are added)
 //   v7  project has `mode` ('full' or 'simple'); every earlier project is Full
+//   v8  a note can be about a formation; earlier projects are unchanged
 
-export const CURRENT_VERSION = 7
+export const CURRENT_VERSION = 8
 
 type Doc = Record<string, unknown>
 
@@ -69,6 +70,10 @@ const migrations: Record<number, (doc: Doc) => Doc> = {
 
   // Every project made before there were two modes is a Full one, exactly as it was.
   6: (doc) => ({ ...doc, mode: 'full' }),
+
+  // Notes can now be about a formation. Nothing already saved changes; the new version number stops an older
+  // app from opening a project that has one.
+  7: (doc) => doc,
 }
 
 /** Upgrade a stored document to the current model. Throws if it's from the future. */

@@ -76,6 +76,11 @@ describe('handoutPages', () => {
     expect(noteIds(project({ notes }))).toEqual([['all', 'intro', 'before'], ['second', 'chorus'], ['late']])
   })
 
+  it('prints a formation’s note on that formation’s page', () => {
+    const pages = handoutPages(project({ notes: [note('hold', { kind: 'formation', formationId: 'f3' })] }), { arrows: false })
+    expect(pages.map((p) => p.notes.map((n) => n.about))).toEqual([[], [], ['This formation']])
+  })
+
   it('says what each note is about and which part it names', () => {
     const [page] = handoutPages(project({ notes: [note('arms', { kind: 'count', count: 9 }, 'p2')] }), { arrows: false })
     expect(page.notes).toEqual([{ id: 'arms', about: 'Set 2 · Count 2', part: 'Standing', text: 'arms' }])

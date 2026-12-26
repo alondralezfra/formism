@@ -8,7 +8,7 @@ import { RESOURCE_KINDS, formatStartTime, isResourceKind, normalizeUrl, parseSta
 import type { Part, Resource, Section } from '../../model/types'
 import { useProject } from '../../store/projectStore'
 import { CommittedInput } from './CommittedInput'
-import { PartSelect } from './PartSelect'
+import { PartSelect } from '../../components/PartSelect'
 
 interface LinkRowProps {
   resource: Resource

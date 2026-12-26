@@ -9,13 +9,17 @@ export function NotesSection() {
   const notes = useProject((s) => s.notes)
   const sections = useProject((s) => s.sections)
   const parts = useProject((s) => s.parts)
-  const groups = groupNotes(notes, sections)
+  const formations = useProject((s) => s.formations)
+  // A Simple project has one unnamed stretch: whatever is not about the whole dance is about a formation.
+  const simple = useProject((s) => s.mode === 'simple')
+  const groups = groupNotes(notes, sections, formations)
 
   return (
     <section aria-labelledby="notes-heading">
       <SectionHeader id="notes-heading" title="Notes">
-        Reminders about the choreography, each about the whole dance, a section or one count (say "5-6" in the text
-        for a stretch), and optionally one part.
+        {simple
+          ? 'Reminders about the choreography, each about the whole dance or one formation.'
+          : 'Reminders about the choreography, each about the whole dance, a formation, a section or one count (say "5-6" in the text for a stretch), and optionally one part.'}
       </SectionHeader>
 
       <AddNoteForm />
@@ -29,7 +33,7 @@ export function NotesSection() {
           {groups.map((group) => (
             <div key={group.section?.id ?? 'whole'}>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {group.section ? group.section.name : 'Whole dance'}
+                {group.section ? (simple ? 'Formations' : group.section.name) : 'Whole dance'}
               </h3>
               <ul className="grid grid-cols-1 gap-2">
                 {group.items.map((note) => (

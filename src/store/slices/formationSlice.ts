@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand'
 import { moveFormation, moveGroup, normalizeCounts, swapPositions } from '../../model/formations'
+import { notesWithoutFormation } from '../../model/notes'
 import { newId } from '../../model/project'
 import { COUNTS_PER_SET } from '../../model/tempo'
 import { placeFormationAt } from '../../model/tapSnap'
@@ -32,7 +33,8 @@ export const createFormationSlice: StateCreator<ProjectStore, [], [], FormationS
     set((s) =>
       s.formations.length <= 1 // always keep at least one
         ? s
-        : { formations: s.formations.filter((f) => f.id !== id) },
+        : // Its notes go with it, in the same update, so one undo brings both back.
+          { formations: s.formations.filter((f) => f.id !== id), notes: notesWithoutFormation(s.notes, id) },
     ),
 
   renameFormation: (id, name) =>

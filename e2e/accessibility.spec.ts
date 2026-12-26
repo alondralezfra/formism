@@ -105,6 +105,12 @@ for (const scheme of themes) {
         await expectAccessible(page, where('the resources screen with a note at a count'))
 
         await goToStage(page)
+        const notesButton = page.getByRole('button', { name: sizeName === 'phone' ? /^Notes/ : /^Show notes/ })
+        await notesButton.click()
+        await expect(page.getByRole('textbox', { name: 'Text of note 1' }).locator('visible=true')).toBeVisible()
+        await expectAccessible(page, where('the stage notes panel with a note'))
+        if (sizeName === 'phone') await page.keyboard.press('Escape')
+        else await page.getByRole('button', { name: 'Hide notes' }).click()
         // On a phone the link is under Formation details.
         if (sizeName === 'phone') await page.getByRole('button', { name: 'Formation details' }).click()
         await page.getByRole('link', { name: 'Print / PDF' }).click()

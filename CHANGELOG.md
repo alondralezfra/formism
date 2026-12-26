@@ -4,6 +4,12 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Notes on the Stage tab, attached to formations)
+- **Write notes while looking at a formation.** The stage's notes panel has a box for the formation on stage, and every note in the panel can now be edited and removed there. The note appears on the Resources tab under that formation's section and on its printed sheet.
+- **A note can be about a formation.** It moves with the formation when you reorder or retime it, and is **deleted with it** (undo brings both back). The Resources tab can pick a formation too.
+- **Simple projects now have the notes panel**, and a note there can be about a formation, not only the whole dance.
+- **Saved data changed: data version 8** adds the formation anchor. The migration (v7 -> v8) changes nothing already saved; fixture `v8.json`. Decision 0045.
+
 ### Added (Print the formations, or save them as a PDF)
 - **A "Print / PDF" button on the Stage tab** (in the formation bar; on a phone under Formation details) opens one landscape sheet per formation, to print or to save as a PDF from the browser's print dialog. Each sheet has the stage with initials and names, the Set · Count, section and travel counts, who is in which part, and the notes for that stretch of the song (each printed once). Arrows from the previous formation can be switched on. Simple projects print the same without counts or parts.
 - It is made on the device (no upload, works offline); the sheets contain dancers' names, and the privacy page now says so. No saved data changed and no new dependency. Decision 0044. Tested in `model/handout.test.ts`, `PrintPage.test.tsx`, `Drawing.test.tsx` and a real browser, which makes the PDF and counts the sheets (`e2e/print.spec.ts`).

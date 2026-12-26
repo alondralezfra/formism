@@ -134,3 +134,26 @@ describe('notes are part of the saved project', () => {
     expect(selectDocument(s()).notes).toHaveLength(1)
   })
 })
+
+describe('notes about a formation', () => {
+  const s = () => useProject.getState()
+
+  it('are deleted with their formation, in one change', () => {
+    const second = s().addFormation(s().formations[0].id)
+    s().addNote({ text: 'Keep' })
+    s().addNote({ text: 'Goes', anchor: { kind: 'formation', formationId: second } })
+    s().removeFormation(second)
+    expect(s().notes.map((n) => n.text)).toEqual(['Keep'])
+  })
+
+  it('stay with their formation when it is moved', () => {
+    const second = s().addFormation(s().formations[0].id)
+    s().addNote({ text: 'Follows', anchor: { kind: 'formation', formationId: second } })
+    s().reorderFormation(second, 0)
+    expect(s().notes[0].anchor).toEqual({ kind: 'formation', formationId: second })
+  })
+
+  it('are refused for a formation that does not exist', () => {
+    expect(s().addNote({ text: 'Lost', anchor: { kind: 'formation', formationId: 'gone' } })).toBeNull()
+  })
+})
