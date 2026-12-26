@@ -4,6 +4,10 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Print the formations, or save them as a PDF)
+- **A "Print / PDF" button on the Stage tab** (in the formation bar; on a phone under Formation details) opens one landscape sheet per formation, to print or to save as a PDF from the browser's print dialog. Each sheet has the stage with initials and names, the Set · Count, section and travel counts, who is in which part, and the notes for that stretch of the song (each printed once). Arrows from the previous formation can be switched on. Simple projects print the same without counts or parts.
+- It is made on the device (no upload, works offline); the sheets contain dancers' names, and the privacy page now says so. No saved data changed and no new dependency. Decision 0044. Tested in `model/handout.test.ts`, `PrintPage.test.tsx`, `Drawing.test.tsx` and a real browser, which makes the PDF and counts the sheets (`e2e/print.spec.ts`).
+
 ### Fixed (Paths: say why no arrow is showing)
 - **Turning on "Show paths" with nobody selected drew nothing, and nothing said why.** Arrows are only drawn for selected dancers (as decided), so a line under the buttons now explains: "Select dancers to see their paths." (this one disappears for good on that device once you have seen a path), or that this is the first formation (for Into this) or the last (for Out to next), or that the selected dancers do not move here. It disappears as soon as there is an arrow to see. **The arrow head now stops a few pixels short of the dot it points at**, so it no longer touches it. Tested in `model/travel.test.ts` and `PathControls.test.tsx`.
 

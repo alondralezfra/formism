@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { addDancer, addLink, addNote, beatsWav, chooseFile, createProject, goToCast, goToOverview, goToResources, goToSong, waitForSaved } from './helpers'
+import { addDancer, addLink, addNote, beatsWav, chooseFile, createProject, goToCast, goToOverview, goToResources, goToSong, goToStage, waitForSaved } from './helpers'
 
 // An automated accessibility scan of every screen and its open states (menus, dialogs, panels), in the
 // light and dark themes, on a desktop and a phone, against WCAG 2.1 levels A and AA (decisions/0023).
@@ -103,6 +103,13 @@ for (const scheme of themes) {
         await addNote(page, 'Arms up on 5-6')
         await expect(page.getByLabel('Text of note 1')).toBeVisible()
         await expectAccessible(page, where('the resources screen with a note at a count'))
+
+        await goToStage(page)
+        // On a phone the link is under Formation details.
+        if (sizeName === 'phone') await page.getByRole('button', { name: 'Formation details' }).click()
+        await page.getByRole('link', { name: 'Print / PDF' }).click()
+        await expect(page.getByRole('article')).toHaveCount(2)
+        await expectAccessible(page, where('the print screen'))
       })
 
       test('the error screen', async ({ page }) => {

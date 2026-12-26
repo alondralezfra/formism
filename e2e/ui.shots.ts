@@ -89,6 +89,13 @@ for (const scheme of ['light', 'dark'] as const) {
       else await page.getByRole('button', { name: /^Show notes/ }).click()
       await expect(page.getByText('Arms up on 5-6.').locator('visible=true')).toBeVisible()
       await shoot('stage-notes')
+      // The print screen, loaded directly (on a phone the notes drawer would be in the way of its link).
+      await page.goto(page.url().replace(/stage$/, 'print'))
+      await page.getByRole('checkbox', { name: /arrows/ }).check()
+      await expect(page.getByRole('article').first()).toBeVisible()
+      // The screen scrolls inside itself, so make the window tall enough to photograph it all.
+      await page.setViewportSize({ width: size.width, height: 2200 })
+      await shoot('print')
     })
   }
 }

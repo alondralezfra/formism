@@ -1,18 +1,12 @@
 import { memo, useRef } from 'react'
 import { Circle, Group, Text } from 'react-konva'
 import type Konva from 'konva'
+import { initials } from '../../lib/initials'
 import type { Dancer, Id } from '../../model/types'
 import type { CanvasTheme } from '../../theme/useCanvasTheme'
 
 /** Minimum tappable size (pixels) around each dot, even when the dot is drawn smaller. */
 const MIN_HIT_RADIUS = 16
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return '?'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return (parts[0][0] + parts[1][0]).toUpperCase()
-}
 
 interface DancerDotProps {
   dancer: Dancer

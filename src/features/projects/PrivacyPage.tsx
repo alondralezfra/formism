@@ -24,7 +24,7 @@ const sections: { id: string; title: string; body: string[] }[] = [
     id: 'dancers',
     title: 'Dancer names',
     body: [
-      'A cast list is about real people, and some may be children. It stays on your device unless you share a backup file, which contains the names. Share backup files only with people who should have them.',
+      'A cast list is about real people, and some may be children. It stays on your device unless you share a backup file or a printed copy or PDF of the formations, which contain the names. Share them only with people who should have them.',
     ],
   },
   {

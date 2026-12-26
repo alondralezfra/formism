@@ -56,8 +56,8 @@ export function ProjectWorkspace() {
 
   return (
     // When the section tabs are a fixed bar along the bottom (below), the page keeps clear of it.
-    <div className="flex h-dvh flex-col bg-background text-foreground tabbar:pb-[calc(3.5rem+env(safe-area-inset-bottom))] tabbar:short:pb-[calc(2.75rem+env(safe-area-inset-bottom))]">
-      <header className="flex flex-wrap items-center gap-x-3 border-b border-border bg-surface px-4">
+    <div className="flex h-dvh flex-col bg-background text-foreground tabbar:pb-[calc(3.5rem+env(safe-area-inset-bottom))] tabbar:short:pb-[calc(2.75rem+env(safe-area-inset-bottom))] print:block print:h-auto print:pb-0">
+      <header className="flex flex-wrap items-center gap-x-3 border-b border-border bg-surface px-4 print:hidden">
         {/* Below 640px the header is two rows, by letting this nav's children join the header's own row: the app link and
             save status on the first, the project name and Undo/Redo on the second (so the name can be read). Wider, one row. */}
         <nav aria-label="Breadcrumb" className="contents sm:flex sm:min-w-0 sm:items-center sm:gap-2 sm:py-2">
