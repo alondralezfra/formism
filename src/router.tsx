@@ -17,6 +17,7 @@ const page = async <Name extends string>(load: Promise<Record<Name, ComponentTyp
 //            /projects/:id/cast         parts, sections and the assignment grid
 //            /projects/:id/song         the song, tempo and timeline
 //            /projects/:id/resources    links to videos and documents
+//            /projects/:id/print        the formations as pages, to print or save as a PDF
 // Future project tabs become more children below
 // (and an entry in `tabs` in ProjectWorkspace).
 export const router = createBrowserRouter([
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
       { path: 'cast', lazy: () => page(import('./features/cast/CastPage'), 'CastPage') },
       { path: 'song', lazy: () => page(import('./features/song/SongPage'), 'SongPage') },
       { path: 'resources', lazy: () => page(import('./features/resources/ResourcesPage'), 'ResourcesPage') },
+      { path: 'print', lazy: () => page(import('./features/print/PrintPage'), 'PrintPage') },
     ],
   },
   { path: '*', element: <NotFound /> },

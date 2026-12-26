@@ -9,9 +9,11 @@ export default function App() {
   return (
     <>
       <RouterProvider router={router} />
-      <Suspense fallback={null}>
-        <UpdatePrompt />
-      </Suspense>
+      <div className="print:hidden">
+        <Suspense fallback={null}>
+          <UpdatePrompt />
+        </Suspense>
+      </div>
     </>
   )
 }

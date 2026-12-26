@@ -66,3 +66,4 @@ What becomes easier, what becomes harder, what to watch for. Alternatives consid
 | [0041](0041-select-several-dancers-and-move-them-together.md) | Selecting several dancers, moving them together, swapping two, and a 1 ft snap |
 | [0043](0043-paths-as-arrows-for-the-selected-dancers.md) | Paths: arrows for the selected dancers' moves, drawn from the saved positions |
 | [0042](0042-simple-and-full-project-modes.md) | Simple and Full project modes (a `mode` on the project, a colour per dancer, fewer tabs) |
+| [0044](0044-printing-formations-with-the-browser.md) | The formations PDF is a print view saved through the browser's print dialog, no PDF library |

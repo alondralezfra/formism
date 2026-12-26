@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { NumberField } from '../../components/ui/NumberField'
 import { Button } from '../../components/ui/Button'
 import { Icon } from '../../components/ui/Icon'
@@ -10,7 +10,8 @@ import { useProject } from '../../store/projectStore'
 import { useUi } from '../../store/uiStore'
 import { FormationList } from './FormationList'
 
-export function FormationStrip() {
+/** `actions` are the page's own buttons about the formations as a whole, shown beside Delete. */
+export function FormationStrip({ actions }: { actions?: ReactNode }) {
   const [detailsOpen, setDetailsOpen] = useState(false) // a phone only; wider screens always show them
   const detailsId = useId()
   const simple = useProject((s) => s.mode === 'simple')
@@ -118,6 +119,7 @@ export function FormationStrip() {
         <Button variant="danger" onClick={handleDelete} disabled={formations.length <= 1} className="md:order-3">
           Delete
         </Button>
+        {actions && <div className="flex md:order-3">{actions}</div>}
       </div>
     </div>
   )

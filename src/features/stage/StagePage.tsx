@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
+import { buttonVariants } from '../../components/ui/buttonVariants'
 import { Drawer } from '../../components/ui/Drawer'
 import { Icon } from '../../components/ui/Icon'
 import { IconButton } from '../../components/ui/IconButton'
@@ -144,7 +146,13 @@ export function StagePage() {
               <TransportBar compact />
             </div>
           )}
-          <FormationStrip />
+          <FormationStrip
+            actions={
+              <Link to="../print" className={buttonVariants()}>
+                Print / PDF
+              </Link>
+            }
+          />
         </div>
       </footer>
     </div>

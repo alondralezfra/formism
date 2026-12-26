@@ -19,8 +19,10 @@
  * Each theme is a block of CSS variables. The active theme is set by the
  * data-theme attribute on <html> (see src/theme/theme.ts).
  */
+/* `data-paper` marks a printed sheet: it keeps these light colours inside a dark app. */
 :root,
-:root[data-theme="light"] {
+:root[data-theme="light"],
+[data-paper] {
   color-scheme: light;
 
   --background: #f1f5f9;
@@ -163,4 +165,26 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* Stops the page bouncing/scrolling while dragging dancers on touch screens */
   overscroll-behavior: none;
+}
+
+[data-paper] {
+  print-color-adjust: exact; /* keep the part colour swatches when printing */
+}
+
+/* Printing (the print screen, decisions/0044): landscape sheets, and a page as tall as its content, not the window. */
+@page {
+  size: landscape;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto;
+  }
+
+  body {
+    background: none;
+  }
 }

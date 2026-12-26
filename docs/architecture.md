@@ -22,6 +22,7 @@ src/
     tempoEstimate.ts  estimates a song's tempo and first beat from decoded samples (pure); fft.ts is its spectrum
     formations.ts   stage helpers, count ordering, moveFormation (reorder; counts stay in their slots)
     parts.ts        sections/parts/assignments: which parts apply in a section, which part a dancer is in at a count, ordering, gap detection
+    handout.ts      what goes on each printed sheet of the formations (decisions/0044)
     problems.ts     the Overview's problems list: dancers with no part (via findGaps) and formations that leave a dancer out; worked out each time, never saved
     notes.ts        notes (also `notesAtCount`, what the stage shows at a count): what a note may be about (the whole dance, a section, or one whole count), grouping by section and sorting by count, tidying up when a section or part is removed, checking an imported file's notes
     resources.ts    links to videos and documents: what counts as a web address (http/https only), start times, grouping by section, tidying up when a section or part is removed, checking an imported file's links
@@ -53,10 +54,10 @@ src/
     audioCleanup.ts  clears song files no project uses
     autosave.ts      debounced save of the open project
   features/       Screens, one folder per feature, each documented in docs/features/.  (enforced)
-  components/     Shared UI: ui/ (Button, IconButton, Icon, Input, Select, Checkbox, FileButton, Slider, NumberField, Textarea, SectionHeader, Drawer, Popover, buttonVariants; see components.md), ThemeToggle
+  components/     Shared UI: ui/ (Button, IconButton, Icon, Input, Select, Checkbox, FileButton, Slider, NumberField, Textarea, Drawing, SectionHeader, Drawer, Popover, buttonVariants; see components.md), ThemeToggle
   theme/          Theme switching + the canvas colour hook
   lib/            Small helpers (cn, readableOn, devicePixels, hash, format, typing, playheadClock, download, useDevicePixelRatio, useElementSize, errorReporting + scrubEvent: crash reports to Sentry, decision 0039; serviceWorker: registers the offline worker and reports updates, decision 0040)
-  router.tsx      URL map (project screens are tabs: Stage, Cast & Parts, Song, Resources), each tab loaded on demand (decision 0037)
+  router.tsx      URL map (project screens are tabs: Stage, Cast & Parts, Song, Resources; plus `print`, the printable formations), each loaded on demand (decision 0037)
 ```
 
 ## One repository
