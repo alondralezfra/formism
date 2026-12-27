@@ -161,6 +161,11 @@ describe('migrateProject', () => {
     expect(rest).toEqual(v6)
   })
 
+  it('v7 -> v8: nothing already saved changes', () => {
+    const v7 = { ...songDance, mode: 'full', resources: [], notes: [{ id: 'n', text: 'Hi', anchor: { kind: 'count', count: 4 }, partId: null }] }
+    expect(migrateProject(7, structuredClone(v7))).toEqual(v7)
+  })
+
   it('v0 projects are carried all the way to the current version', () => {
     const p = migrateProject(0, v0)
     expect(p.parts).toHaveLength(1)

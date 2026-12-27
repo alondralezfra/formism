@@ -135,8 +135,15 @@ export interface Resource {
   startSec: number | null
 }
 
-/** What a note is about: the whole dance, one section, or one whole count. A count is always inside exactly one section. */
-export type NoteAnchor = { kind: 'dance' } | { kind: 'section'; sectionId: Id } | { kind: 'count'; count: number }
+/**
+ * What a note is about: the whole dance, one section, one whole count, or one formation. A count is always inside
+ * exactly one section. A formation note follows its formation when that is moved or retimed, and is deleted with it.
+ */
+export type NoteAnchor =
+  | { kind: 'dance' }
+  | { kind: 'section'; sectionId: Id }
+  | { kind: 'count'; count: number }
+  | { kind: 'formation'; formationId: Id }
 
 /** A director's note ("arms up on 5-6"). Optionally also about one part. */
 export interface Note {

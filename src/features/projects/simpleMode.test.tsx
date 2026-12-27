@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -110,17 +110,17 @@ describe('upgrading to Full', () => {
 })
 
 describe('the stage', () => {
-  it('has no legend, notes or playback controls, but keeps the dancers and formations', () => {
+  it('has no legend or playback controls, but keeps the dancers, formations and notes', () => {
     open('simple')
     render(<StagePage />, { wrapper: MemoryRouter })
     expect(screen.queryByRole('group', { name: 'Parts legend' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /notes/i })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /notes/i }).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: /^Play/ })).not.toBeInTheDocument()
     expect(screen.getByPlaceholderText('Dancer name')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '+ New formation' })).toBeInTheDocument()
   })
 
-  it('a Full project still shows the notes button and the playback controls', () => {
+  it('a Full project still shows the playback controls', () => {
     open('full')
     render(<StagePage />, { wrapper: MemoryRouter })
     expect(screen.getAllByRole('button', { name: /notes/i }).length).toBeGreaterThan(0)
@@ -191,9 +191,10 @@ describe('the Resources tab', () => {
     s().addNote({ text: 'Smile' })
     render(<ResourcesPage />)
     expect(screen.getByLabelText('Text of note 1')).toBeInTheDocument()
-    expect(screen.queryByLabelText('About the new note')).not.toBeInTheDocument()
+    // A note is about the whole dance or a formation: no sections, no counts.
+    const about = screen.getByLabelText('About the new note')
+    expect(within(about).getAllByRole('option').map((o) => o.textContent)).toEqual(['Whole dance', 'Formation 1'])
     expect(screen.queryByLabelText('Part of the new note')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('About note 1')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Part of note 1')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Section of link 1')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Part of link 1')).not.toBeInTheDocument()

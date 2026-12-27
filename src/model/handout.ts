@@ -4,11 +4,12 @@
 // Every note is printed exactly once, on the page for the stretch of the song it belongs to: from a formation's
 // count until the next formation's. The first page also takes whatever comes before it, the last whatever comes after.
 
+import { formationIndexAt } from './formations'
 import { anchorLabel, groupNotes } from './notes'
 import { availableParts, dancerColorAt, isUncovered, partIdAt, sectionIndexAt } from './parts'
 import { formatCount } from './tempo'
 import { travelLegs, type TravelLeg } from './travel'
-import type { Formation, Id, Note, PartColorId, Project } from './types'
+import type { Id, Note, PartColorId, Project } from './types'
 
 export interface HandoutDot {
   id: Id
@@ -29,7 +30,7 @@ export interface HandoutGroup {
 
 export interface HandoutNote {
   id: Id
-  /** "Whole dance", a section's name, or "Set 2 · Count 3". */
+  /** "Whole dance", "This formation", a section's name, or "Set 2 · Count 3". */
   about: string
   /** The part the note is also about, or null. */
   part: string | null
@@ -50,19 +51,14 @@ export interface HandoutPage {
   notes: HandoutNote[]
 }
 
-/** The page a count belongs to: the last formation at or before it (the first page for anything earlier). */
-function pageIndexAt(formations: Formation[], count: number): number {
-  let index = 0
-  for (let i = 1; i < formations.length && formations[i].count <= count; i++) index = i
-  return index
-}
-
 function pageOfNote(project: Project, note: Note): number {
   const { anchor } = note
-  if (anchor.kind === 'count') return pageIndexAt(project.formations, anchor.count)
+  const pageIndexAt = (count: number) => formationIndexAt(project.formations, count)
+  if (anchor.kind === 'formation') return project.formations.findIndex((f) => f.id === anchor.formationId)
+  if (anchor.kind === 'count') return pageIndexAt(anchor.count)
   if (anchor.kind === 'section') {
     const section = project.sections.find((s) => s.id === anchor.sectionId)
-    return section ? pageIndexAt(project.formations, section.startCount) : 0
+    return section ? pageIndexAt(section.startCount) : 0
   }
   return 0
 }
@@ -84,7 +80,7 @@ function keyAt(project: Project, count: number): HandoutGroup[] {
 
 export function handoutPages(project: Project, options: { arrows: boolean }): HandoutPage[] {
   const { formations, dancers, sections, parts, mode } = project
-  const notes = groupNotes(project.notes, sections).flatMap((g) => g.items)
+  const notes = groupNotes(project.notes, sections, formations).flatMap((g) => g.items)
   const partName = (id: Id | null) => parts.find((p) => p.id === id)?.name ?? null
 
   return formations.map((formation, index) => ({
@@ -108,6 +104,6 @@ export function handoutPages(project: Project, options: { arrows: boolean }): Ha
     key: keyAt(project, formation.count),
     notes: notes
       .filter((note) => pageOfNote(project, note) === index)
-      .map((note) => ({ id: note.id, about: anchorLabel(note.anchor, sections), part: partName(note.partId), text: note.text })),
+      .map((note) => ({ id: note.id, about: note.anchor.kind === 'formation' ? 'This formation' : anchorLabel(note.anchor, sections, formations), part: partName(note.partId), text: note.text })),
   }))
 }

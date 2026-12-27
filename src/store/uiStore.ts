@@ -19,6 +19,12 @@ interface UiState {
   selectDancers: (ids: Id[]) => void
   clearSelection: () => void
   selectFormation: (id: Id, source?: SelectionSource) => void
+  /**
+   * Notes being written on the stage but not yet added, one per formation. Kept here so closing the panel, playing
+   * the song or looking at another formation loses none of them.
+   */
+  noteDrafts: Record<Id, string>
+  setNoteDraft: (formationId: Id, text: string) => void
   reset: () => void
 }
 
@@ -33,5 +39,7 @@ export const useUi = create<UiState>()((set) => ({
   selectDancers: (ids) => set({ selectedDancerIds: [...new Set(ids)] }),
   clearSelection: () => set((s) => (s.selectedDancerIds.length === 0 ? s : { selectedDancerIds: [] })),
   selectFormation: (id, source = 'user') => set({ currentFormationId: id, selectionSource: source }),
-  reset: () => set({ selectedDancerIds: [], currentFormationId: null, selectionSource: 'user' }),
+  noteDrafts: {},
+  setNoteDraft: (formationId, text) => set((s) => ({ noteDrafts: { ...s.noteDrafts, [formationId]: text } })),
+  reset: () => set({ selectedDancerIds: [], currentFormationId: null, selectionSource: 'user', noteDrafts: {} }),
 }))

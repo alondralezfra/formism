@@ -1,5 +1,5 @@
-import { Select } from '../../components/ui/Select'
-import type { Id, Part } from '../../model/types'
+import { Select } from './ui/Select'
+import type { Id, Part } from '../model/types'
 
 interface PartSelectProps {
   parts: Part[]

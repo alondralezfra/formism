@@ -155,7 +155,7 @@ function problemWith(p: unknown): string | null {
   // both only about things that exist.
   return (
     problemWithResources(p as unknown as Pick<Project, 'resources' | 'sections' | 'parts'>) ??
-    problemWithNotes(p as unknown as Pick<Project, 'notes' | 'sections' | 'parts'>)
+    problemWithNotes(p as unknown as Pick<Project, 'notes' | 'sections' | 'parts' | 'formations'>)
   )
 }
 
