@@ -1,7 +1,6 @@
 // A page's stage as shapes for `Drawing`, in feet. Laid out like the Stage tab: upstage at the top, audience at the bottom.
 
 import type { Shape } from '../../components/ui/Drawing'
-import { initials } from '../../lib/initials'
 import type { HandoutPage } from '../../model/handout'
 import { trimSegment } from '../../model/travel'
 import type { PartColorId, Point, StageSettings } from '../../model/types'
@@ -62,11 +61,12 @@ export function stageShapes(stage: StageSettings, page: HandoutPage): Shape[] {
   const dots = page.dots.flatMap((d): Shape[] => [
     { kind: 'circle', cx: d.x, cy: d.y, r: DOT_RADIUS, style: { fill: colorOf(d.color) } },
     { kind: 'circle', cx: d.x, cy: d.y, r: DOT_RADIUS * 0.72, style: { fill: 'var(--stage-floor)' } },
-    { kind: 'text', x: d.x, y: d.y, text: initials(d.name), size: 0.65, bold: true, style: { fill: 'var(--foreground)' } },
+    { kind: 'text', x: d.x, y: d.y, text: d.label, size: d.label.length > 2 ? 0.5 : 0.65, bold: true, style: { fill: 'var(--foreground)' } },
   ])
   // Names go last so a neighbouring dot never covers one.
-  const spots = labelSpots(page.dots, new Map(page.legs.map((leg) => [leg.id, leg.from])))
-  const names = page.dots.map((d): Shape => ({
+  const named = page.dots.flatMap(({ name, ...d }) => (name === null ? [] : [{ ...d, name }]))
+  const spots = labelSpots(named, new Map(page.legs.map((leg) => [leg.id, leg.from])))
+  const names = named.map((d): Shape => ({
     kind: 'text',
     ...spots.get(d.id)!,
     text: d.name,

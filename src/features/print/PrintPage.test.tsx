@@ -46,6 +46,27 @@ describe('PrintPage', () => {
     expect(sheet('Open').querySelectorAll('polygon')).toHaveLength(0)
   })
 
+  it('can show initials instead of names, and leave the notes out', async () => {
+    open()
+    expect(within(sheet('Line')).getByRole('img', { name: 'Stage for Line' })).toHaveTextContent('Ana Diaz')
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show dancer names' }))
+    expect(sheet('Line')).not.toHaveTextContent('Ana Diaz')
+    expect(within(sheet('Line')).getByRole('list', { name: 'Parts' })).toHaveTextContent('Floor: AD')
+    expect(screen.getByText(/Dancers are shown by their initials/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show notes' }))
+    expect(screen.queryByRole('list', { name: 'Notes' })).not.toBeInTheDocument()
+  })
+
+  it('starts with names and notes shown again on the next visit', async () => {
+    const first = open()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show notes' }))
+    first.unmount()
+    open()
+    expect(screen.getByRole('checkbox', { name: 'Show notes' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Show dancer names' })).toBeChecked()
+  })
+
   it('opens the print dialog', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => {})
     open()

@@ -1,7 +1,7 @@
 import { memo, useRef } from 'react'
 import { Circle, Group, Text } from 'react-konva'
 import type Konva from 'konva'
-import { initials } from '../../lib/initials'
+import { initials } from '../../model/initials'
 import type { Dancer, Id } from '../../model/types'
 import type { CanvasTheme } from '../../theme/useCanvasTheme'
 

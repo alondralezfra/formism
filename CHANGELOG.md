@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Choose what the printed formations show)
+- **Show dancer names** and **Show notes** boxes on the print screen, both on each time it opens. With names off, dots and the parts key use initials only, and dancers who would share them get longer ones ("MaC", "MiC"). With notes off, none are printed. No saved data changed.
+
 ### Added (Notes on the Stage tab, attached to formations)
 - **Write notes while looking at a formation.** The stage's notes panel has a box for the formation on stage, and every note in the panel can now be edited and removed there. The note appears on the Resources tab under that formation's section and on its printed sheet.
 - **A note can be about a formation.** It moves with the formation when you reorder or retime it, and is **deleted with it** (undo brings both back). The Resources tab can pick a formation too.

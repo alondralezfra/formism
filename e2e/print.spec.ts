@@ -52,6 +52,18 @@ test.describe('print formations', () => {
     await expect(page).toHaveURL(/\/stage$/)
   })
 
+  test('the PDF can go out without names or notes', async ({ page }) => {
+    await setUp(page)
+    await openPrint(page)
+    await page.getByRole('checkbox', { name: 'Show dancer names' }).uncheck()
+    await page.getByRole('checkbox', { name: 'Show notes' }).uncheck()
+    const first = page.getByRole('article').first()
+    await expect(first).toContainText('MC')
+    await expect(first).not.toContainText('Maya Chen')
+    await expect(first).not.toContainText('Arms up on five')
+    expect(await sheetCount(page, 'A4')).toBe(3)
+  })
+
   test('works for a Simple project and after a reload', async ({ page }) => {
     await setUp(page, 'simple')
     await openPrint(page)
