@@ -3,22 +3,22 @@ import { Button } from '../../components/ui/Button'
 import { IconButton } from '../../components/ui/IconButton'
 import { Input } from '../../components/ui/Input'
 import { cn } from '../../lib/cn'
-import { dancerColorAt, isUncovered, partIdAt, sectionIndexAt } from '../../model/parts'
+import { availableParts, dancerColorAt, partIdAt, sectionIndexAt } from '../../model/parts'
 import { useCurrentFormation, useProject } from '../../store/projectStore'
 import { useUi } from '../../store/uiStore'
 import { DancerColorPicker } from './DancerColorPicker'
+import { DancerPartPicker } from './DancerPartPicker'
 
 export function DancerPanel() {
   const mode = useProject((s) => s.mode)
-  const setDancerColor = useProject((s) => s.setDancerColor)
+  const setDancerColors = useProject((s) => s.setDancerColors)
   const dancers = useProject((s) => s.dancers)
   const parts = useProject((s) => s.parts)
   const sections = useProject((s) => s.sections)
   const assignments = useProject((s) => s.assignments)
   const formation = useCurrentFormation()
-  // Where no part applies, dancers aren't "missing" a part: everyone dances together.
+  const assignDancers = useProject((s) => s.assignDancers)
   const section = sections[sectionIndexAt(sections, formation.count)]
-  const uncovered = section !== undefined && isUncovered(parts, section.id)
   const addDancer = useProject((s) => s.addDancer)
   const renameDancer = useProject((s) => s.renameDancer)
   const removeDancer = useProject((s) => s.removeDancer)
@@ -51,11 +51,13 @@ export function DancerPanel() {
         </Button>
       </form>
 
-      <ul className="flex-1 overflow-y-auto px-2 pb-4">
+      <ul className="scrollbar-none flex-1 overflow-y-auto px-2 pb-4">
         {dancers.map((d) => {
           const selected = selectedDancerIds.includes(d.id)
           // The dot shows the dancer's part at the formation being edited.
           const part = parts.find((p) => p.id === partIdAt(sections, parts, assignments, d.id, formation.count))
+          // A selected dancer's circle changes the whole selection; anyone else's, only theirs.
+          const targets = selected ? selectedDancerIds : [d.id]
           const color = dancerColorAt({ mode, sections, parts, assignments }, d, formation.count)
           return (
             <li
@@ -67,13 +69,16 @@ export function DancerPanel() {
               )}
             >
               {mode === 'simple' ? (
-                <DancerColorPicker dancerName={d.name} color={color} onChange={(c) => setDancerColor(d.id, c)} />
+                <DancerColorPicker dancerName={d.name} color={color} count={targets.length} onChange={(c) => setDancerColors(targets, c)} />
               ) : (
-                <span
-                  role="img"
-                  aria-label={part ? part.name : uncovered ? 'Everyone' : 'No part'}
-                  className={cn('h-3 w-3 shrink-0 rounded-full', !color && 'bg-subtle-foreground')}
-                  style={color ? { backgroundColor: `var(--part-${color})` } : undefined}
+                <DancerPartPicker
+                  dancerName={d.name}
+                  color={color}
+                  part={part ?? null}
+                  section={section}
+                  parts={availableParts(parts, section.id)}
+                  count={targets.length}
+                  onChange={(partId) => assignDancers(section.id, targets, partId)}
                 />
               )}
               <Input

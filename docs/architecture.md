@@ -23,6 +23,7 @@ src/
     formations.ts   stage helpers, count ordering, moveFormation (reorder; counts stay in their slots)
     parts.ts        sections/parts/assignments: which parts apply in a section, which part a dancer is in at a count, ordering, gap detection
     handout.ts      what goes on each printed sheet of the formations (decisions/0044)
+    initials.ts     initials for a dancer’s dot, and ones that tell dancers apart where no names are printed
     problems.ts     the Overview's problems list: dancers with no part (via findGaps) and formations that leave a dancer out; worked out each time, never saved
     notes.ts        notes (also `notesAtCount`, what the stage shows at a count): what a note may be about (the whole dance, a section, or one whole count), grouping by section and sorting by count, tidying up when a section or part is removed, checking an imported file's notes
     resources.ts    links to videos and documents: what counts as a web address (http/https only), start times, grouping by section, tidying up when a section or part is removed, checking an imported file's links

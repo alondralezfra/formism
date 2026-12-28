@@ -112,16 +112,17 @@ export const createPartsSlice: StateCreator<ProjectStore, [], [], PartsSlice> = 
       }
     }),
 
-  assignDancer: (sectionId, dancerId, partId) =>
+  assignDancer: (sectionId, dancerId, partId) => get().assignDancers(sectionId, [dancerId], partId),
+
+  assignDancers: (sectionId, dancerIds, partId) =>
     set((s) => {
       // Only a part that applies in this section can be chosen there.
       if (partId !== null && !availableParts(s.parts, sectionId).some((p) => p.id === partId)) return s
-      const { [dancerId]: _old, ...others } = s.assignments[sectionId] ?? {}
-      return {
-        assignments: {
-          ...s.assignments,
-          [sectionId]: partId === null ? others : { ...others, [dancerId]: partId },
-        },
+      const chosen = { ...s.assignments[sectionId] }
+      for (const dancerId of dancerIds) {
+        if (partId === null) delete chosen[dancerId]
+        else chosen[dancerId] = partId
       }
+      return { assignments: { ...s.assignments, [sectionId]: chosen } }
     }),
 })

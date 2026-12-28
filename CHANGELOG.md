@@ -4,6 +4,19 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Changed (No scroll bars around the stage)
+- The notes panel, the dancer list and the formation row no longer show scroll bars, and long names no longer make the notes panel scroll sideways. They scroll by swipe or wheel, and the formation row now follows the formation being shown.
+
+### Added (Colour several dancers at once)
+- In a Simple project, the colour circle of any selected dancer now colours the whole selection, as one undo step.
+- In a Full project, the circle beside a dancer's name now opens the parts for the section on stage, and moves the dancer, or the whole selection, to the one you pick. No saved data changed.
+
+### Fixed
+- **Clicking a dancer's circle in a Full project unselected them.** It now opens the part choices and leaves the selection alone.
+
+### Added (Choose what the printed formations show)
+- **Show dancer names** and **Show notes** boxes on the print screen, both on each time it opens. With names off, dots and the parts key use initials only, and dancers who would share them get longer ones ("MaC", "MiC"). With notes off, none are printed. No saved data changed.
+
 ### Added (Notes on the Stage tab, attached to formations)
 - **Write notes while looking at a formation.** The stage's notes panel has a box for the formation on stage, and every note in the panel can now be edited and removed there. The note appears on the Resources tab under that formation's section and on its printed sheet.
 - **A note can be about a formation.** It moves with the formation when you reorder or retime it, and is **deleted with it** (undo brings both back). The Resources tab can pick a formation too.

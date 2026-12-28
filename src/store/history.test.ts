@@ -314,6 +314,33 @@ describe('with autosave', () => {
   })
 })
 
+describe('colouring several dancers', () => {
+  it('is one undo step for all of them', () => {
+    useProject.setState({ ...createEmptyProject('Simple', 'simple'), projectId: 'p1', status: 'ready', saveState: 'saved' })
+    state().addDancer('Maya')
+    state().addDancer('Jordan')
+    const before = state().history.past.length
+    state().setDancerColors(state().dancers.map((d) => d.id), 'red')
+    expect(state().history.past.length).toBe(before + 1)
+    state().undo()
+    expect(state().dancers.map((d) => d.color)).toEqual(['blue', 'blue'])
+  })
+})
+
+describe('moving several dancers to a part', () => {
+  it('is one undo step for all of them', () => {
+    useProject.setState({ ...createEmptyProject(), projectId: 'p1', status: 'ready', saveState: 'saved' })
+    state().addPart()
+    state().addDancer('Maya')
+    state().addDancer('Jordan')
+    const before = state().history.past.length
+    state().assignDancers(state().sections[0].id, state().dancers.map((d) => d.id), state().parts[1].id)
+    expect(state().history.past.length).toBe(before + 1)
+    state().undo()
+    expect(state().assignments[state().sections[0].id] ?? {}).toEqual({})
+  })
+})
+
 describe('upgrading a Simple project to Full', () => {
   const openSimple = () =>
     useProject.setState({ ...createEmptyProject('Simple', 'simple'), projectId: 'p1', status: 'ready', saveState: 'saved' })
@@ -321,7 +348,7 @@ describe('upgrading a Simple project to Full', () => {
   it('is one undo step that brings back the Simple project exactly', () => {
     openSimple()
     state().addDancer('Maya')
-    state().setDancerColor(state().dancers[0].id, 'red')
+    state().setDancerColors([state().dancers[0].id], 'red')
     const before = state().history.past.length
     state().upgradeToFull()
     expect(state().mode).toBe('full')

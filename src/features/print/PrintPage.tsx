@@ -12,6 +12,9 @@ import { HandoutSheet } from './HandoutSheet'
  * Nothing is sent anywhere. The toolbar and the app's header are left off the paper.
  */
 export function PrintPage() {
+  // Not remembered: each visit starts with everything shown and no arrows.
+  const [showNames, setShowNames] = useState(true)
+  const [showNotes, setShowNotes] = useState(true)
   const [arrows, setArrows] = useState(false)
   const name = useProject((s) => s.name)
   const mode = useProject((s) => s.mode)
@@ -26,8 +29,8 @@ export function PrintPage() {
   const resources = useProject((s) => s.resources)
   const notes = useProject((s) => s.notes)
   const pages = useMemo(
-    () => handoutPages({ name, mode, stage, tempo, song, dancers, formations, parts, sections, assignments, resources, notes }, { arrows }),
-    [name, mode, stage, tempo, song, dancers, formations, parts, sections, assignments, resources, notes, arrows],
+    () => handoutPages({ name, mode, stage, tempo, song, dancers, formations, parts, sections, assignments, resources, notes }, { arrows, names: showNames, notes: showNotes }),
+    [name, mode, stage, tempo, song, dancers, formations, parts, sections, assignments, resources, notes, arrows, showNames, showNotes],
   )
 
   // The browser suggests the page's title as the PDF's file name.
@@ -46,14 +49,23 @@ export function PrintPage() {
           Back to stage
         </Link>
         <h1 className="text-xl font-semibold">Print formations</h1>
-        <Checkbox checked={arrows} onChange={(e) => setArrows(e.target.checked)} className="sm:ml-auto">
-          Show arrows from the previous formation
-        </Checkbox>
-        <Button variant="primary" onClick={() => window.print()}>
+        <Button variant="primary" className="sm:ml-auto" onClick={() => window.print()}>
           Print or save as PDF
         </Button>
+        <fieldset className="flex basis-full flex-wrap gap-x-4">
+          <legend className="sr-only">What the pages show</legend>
+          <Checkbox checked={showNames} onChange={(e) => setShowNames(e.target.checked)}>
+            Show dancer names
+          </Checkbox>
+          <Checkbox checked={showNotes} onChange={(e) => setShowNotes(e.target.checked)}>
+            Show notes
+          </Checkbox>
+          <Checkbox checked={arrows} onChange={(e) => setArrows(e.target.checked)}>
+            Show arrows from the previous formation
+          </Checkbox>
+        </fieldset>
         <p className="basis-full text-sm text-muted-foreground">
-          To get a file, choose “Save as PDF” as the printer in the dialog. The pages are landscape and include dancers’ names.
+          To get a file, choose “Save as PDF” as the printer in the dialog. The pages are landscape. {showNames ? 'They include dancers’ names.' : 'Dancers are shown by their initials.'}
         </p>
       </div>
       <div className="flex flex-col gap-4 print:block">

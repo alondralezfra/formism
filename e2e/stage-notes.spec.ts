@@ -89,3 +89,24 @@ test('a Simple project has the notes panel too', async ({ page }) => {
   await expect(note(drawer, 1)).toHaveValue('Circle up')
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false)
 })
+
+test('the notes panel shows no scroll bars, and long names never make it scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await page.getByRole('link', { name: 'Cast & Parts' }).click()
+  await page.getByLabel('Name of part 1').fill('Everyone in the very back row by the curtains')
+  await page.getByLabel('Name of section 1').fill('Chorusthatgoesonandonwithoutasinglespace')
+  await waitForSaved(page)
+  await goToStage(page)
+  await page.getByRole('textbox', { name: 'Formation name' }).fill('Averylongformationnamewithoutanyspacesatall')
+  await page.getByRole('button', { name: /Show notes/ }).click()
+
+  const panel = page.locator('#stage-notes-panel section')
+  await expect(panel).toHaveCSS('scrollbar-width', 'none')
+  await expect.poll(() => panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+  // Nothing is cut off at the side either: every control ends inside the panel.
+  const outside = await panel.evaluate((el) => {
+    const edge = el.getBoundingClientRect().right
+    return [...el.querySelectorAll('h3, textarea, select, button')].filter((c) => c.getBoundingClientRect().right > edge + 0.5 || c.scrollWidth > c.clientWidth + 1 && c.tagName === 'H3').length
+  })
+  expect(outside).toBe(0)
+})

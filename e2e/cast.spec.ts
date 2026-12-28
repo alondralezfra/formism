@@ -254,7 +254,7 @@ test.describe('part colours on the stage', () => {
     await page.getByLabel('Maya, Section 1').selectOption({ label: 'Everyone' })
     await goToStage(page)
 
-    await expect(page.getByRole('img', { name: 'Everyone' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Part of .*: Everyone$/ })).toBeVisible()
     const legend = page.getByRole('group', { name: 'Parts legend' })
     await expect(legend).toContainText('Section 1')
     await expect(legend).toContainText('Everyone')

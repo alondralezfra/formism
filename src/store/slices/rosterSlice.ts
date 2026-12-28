@@ -31,8 +31,8 @@ export const createRosterSlice: StateCreator<ProjectStore, [], [], RosterSlice> 
       dancers: s.dancers.map((d) => (d.id === id ? { ...d, name } : d)),
     })),
 
-  setDancerColor: (id, color) =>
-    set((s) => ({ dancers: s.dancers.map((d) => (d.id === id ? { ...d, color } : d)) })),
+  setDancerColors: (ids, color) =>
+    set((s) => ({ dancers: s.dancers.map((d) => (ids.includes(d.id) ? { ...d, color } : d)) })),
 
   removeDancer: (id) =>
     set((s) => ({

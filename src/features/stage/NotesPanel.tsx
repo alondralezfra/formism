@@ -9,8 +9,8 @@ import { StageNote } from './StageNote'
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div>
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
+    <div className="min-w-0">
+      <h3 className="mb-2 wrap-anywhere text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
       {children}
     </div>
   )
@@ -33,7 +33,7 @@ export function NotesPanel() {
   const { section, whole, inSection, inFormation, activeCount } = notesAtCount(notes, sections, count, formation.id)
 
   const list = (items: Note[]) => (
-    <ul className="grid gap-2">
+    <ul className="grid grid-cols-1 gap-2">
       {items.map((n) => (
         <StageNote key={n.id} note={n} number={notes.indexOf(n) + 1} now={n.anchor.kind === 'count' && n.anchor.count === activeCount} />
       ))}
@@ -41,12 +41,12 @@ export function NotesPanel() {
   )
 
   return (
-    <section aria-labelledby={headingId} className="flex h-full flex-col gap-3 overflow-y-auto p-3">
+    <section aria-labelledby={headingId} className="scrollbar-none flex h-full flex-col gap-3 overflow-x-hidden overflow-y-auto p-3">
       <h2 id={headingId} className="text-sm font-semibold">
         Notes
       </h2>
       <Group title={formation.name}>
-        <div className="grid gap-2">
+        <div className="grid grid-cols-1 gap-2">
           {inFormation.length > 0 && list(inFormation)}
           <NewStageNote />
         </div>

@@ -91,7 +91,7 @@ describe('upgrading to Full', () => {
   it('turns the project into a Full one, with a part for each colour, when you agree', async () => {
     open('simple')
     s().addDancer('Maya')
-    s().setDancerColor(s().dancers[0].id, 'green')
+    s().setDancerColors([s().dancers[0].id], 'green')
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     render(<CastPage />, { wrapper: MemoryRouter })
     await userEvent.setup().click(upgradeButton())
