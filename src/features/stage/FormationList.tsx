@@ -9,6 +9,7 @@ import {
 } from '@dnd-kit/core'
 import { horizontalListSortingStrategy, SortableContext, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { useEffect, useRef } from 'react'
 import { Button } from '../../components/ui/Button'
 import { cn } from '../../lib/cn'
 import type { Formation, Id } from '../../model/types'
@@ -27,6 +28,13 @@ function FormationChip({ formation, index, count, selected, onSelect, onMove }: 
     id: formation.id,
   })
 
+  // The row has no scroll bar, so it follows the formation being shown.
+  const node = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    // (scrollIntoView is missing from the test environment's DOM)
+    if (selected) node.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [selected, index])
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     // Keyboard reordering. Plain arrows are left alone; Enter/Space still select.
     if (!e.altKey) return
@@ -39,7 +47,10 @@ function FormationChip({ formation, index, count, selected, onSelect, onMove }: 
   return (
     <Button
       variant="chip"
-      ref={setNodeRef}
+      ref={(el: HTMLElement | null) => {
+        node.current = el
+        setNodeRef(el)
+      }}
       {...attributes}
       aria-roledescription="sortable formation"
       aria-pressed={selected}
@@ -91,7 +102,15 @@ export function FormationList({ formations, currentId, onSelect, onReorder, clas
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={formations.map((f) => f.id)} strategy={horizontalListSortingStrategy}>
-        <div className={cn('flex gap-2 overflow-x-auto pb-1', className)} role="group" aria-label="Formations">
+        <div
+          className={cn('scrollbar-none flex gap-2 overflow-x-auto pb-1', className)}
+          role="group"
+          aria-label="Formations"
+          // A mouse wheel only turns up and down; here that moves along the row.
+          onWheel={(e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY
+          }}
+        >
           {formations.map((f, i) => (
             <FormationChip
               key={f.id}

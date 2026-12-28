@@ -223,3 +223,19 @@ test.describe('phone', () => {
     await expect(page.getByRole('button', { name: 'Dancers', exact: true })).toBeVisible()
   })
 })
+
+test('the dancer list and formation row scroll without bars, and the row follows the shown formation', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 650 })
+  await createProject(page)
+  for (let i = 1; i <= 14; i++) await addDancer(page, `Dancer ${i}`)
+  for (let i = 0; i < 12; i++) await page.getByRole('button', { name: '+ New formation' }).click()
+  const row = page.getByRole('group', { name: 'Formations' })
+  await expect(row).toHaveCSS('scrollbar-width', 'none')
+  await expect(page.getByRole('list').filter({ has: page.getByLabel('Dancer name') })).toHaveCSS('scrollbar-width', 'none')
+  await expect(row.getByRole('button', { name: /Formation 13/ })).toBeInViewport({ ratio: 0.9 })
+
+  await row.hover()
+  await page.mouse.wheel(0, -5000)
+  await expect(row.getByRole('button', { name: /Formation 1$/ })).toBeInViewport({ ratio: 0.9 })
+})
+

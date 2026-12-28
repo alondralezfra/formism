@@ -24,7 +24,7 @@ export function StageNote({ note, number, now }: { note: Note; number: number; n
     <li
       ref={ref}
       aria-current={now ? 'true' : undefined}
-      className={cn('grid gap-1 rounded-lg border p-2 text-sm', now ? 'border-primary bg-primary-soft' : 'border-border bg-background')}
+      className={cn('grid grid-cols-1 gap-1 rounded-lg border p-2 text-sm', now ? 'border-primary bg-primary-soft' : 'border-border bg-background')}
     >
       {note.anchor.kind === 'count' && <p className="text-xs font-medium text-foreground">{formatCount(note.anchor.count)}</p>}
       <Textarea

@@ -4,6 +4,9 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Changed (No scroll bars around the stage)
+- The notes panel, the dancer list and the formation row no longer show scroll bars, and long names no longer make the notes panel scroll sideways. They scroll by swipe or wheel, and the formation row now follows the formation being shown.
+
 ### Added (Colour several dancers at once)
 - In a Simple project, the colour circle of any selected dancer now colours the whole selection, as one undo step.
 - In a Full project, the circle beside a dancer's name now opens the parts for the section on stage, and moves the dancer, or the whole selection, to the one you pick. No saved data changed.

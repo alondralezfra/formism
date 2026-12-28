@@ -167,6 +167,15 @@ body {
   overscroll-behavior: none;
 }
 
+/* For a row or list that is obviously cut off and scrolls by swipe or wheel, where a bar only adds clutter. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 [data-paper] {
   print-color-adjust: exact; /* keep the part colour swatches when printing */
 }

@@ -22,7 +22,7 @@ export function NewStageNote() {
   if (playing) return <p className="text-sm text-muted-foreground">Pause to add a note.</p>
 
   return (
-    <form onSubmit={submit} className="grid gap-2" noValidate>
+    <form onSubmit={submit} className="grid grid-cols-1 gap-2" noValidate>
       <Textarea
         value={text}
         onChange={(e) => setDraft(formation.id, e.target.value)}

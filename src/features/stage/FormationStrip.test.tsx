@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createEmptyProject } from '../../model/project'
@@ -192,5 +192,23 @@ describe('FormationStrip', () => {
       expect(screen.getByText('2 of 3')).toBeInTheDocument()
       expect(names()).toEqual(['Formation 1', 'Formation 2', 'Formation 3'])
     })
+  })
+
+  it('scrolls its row with the mouse wheel and keeps the shown formation in view', () => {
+    const scrolled: string[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.textContent ?? '')
+    }
+    useProject.getState().addFormation(formations()[0].id)
+    useUi.getState().selectFormation(formations()[1].id)
+    render(<FormationStrip />)
+    expect(scrolled.at(-1)).toContain('Formation 2')
+
+    const row = screen.getByRole('group', { name: 'Formations' })
+    fireEvent.wheel(row, { deltaY: 40 })
+    expect(row.scrollLeft).toBe(40)
+    fireEvent.wheel(row, { deltaY: 2, deltaX: 30 }) // a trackpad's sideways swipe is left to the browser
+    expect(row.scrollLeft).toBe(40)
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
   })
 })

@@ -51,7 +51,7 @@ export function DancerPanel() {
         </Button>
       </form>
 
-      <ul className="flex-1 overflow-y-auto px-2 pb-4">
+      <ul className="scrollbar-none flex-1 overflow-y-auto px-2 pb-4">
         {dancers.map((d) => {
           const selected = selectedDancerIds.includes(d.id)
           // The dot shows the dancer's part at the formation being edited.
