@@ -226,8 +226,15 @@ describe('Simple project dancers', () => {
 
   it('can be given another colour', () => {
     state().addDancer('Maya')
-    state().setDancerColor(state().dancers[0].id, 'red')
+    state().setDancerColors([state().dancers[0].id], 'red')
     expect(state().dancers[0].color).toBe('red')
+  })
+
+  it('colours several dancers, leaving the others alone', () => {
+    for (const name of ['Maya', 'Jordan', 'Priya']) state().addDancer(name)
+    const [maya, jordan] = state().dancers
+    state().setDancerColors([maya.id, jordan.id], 'red')
+    expect(state().dancers.map((d) => d.color)).toEqual(['red', 'red', 'blue'])
   })
 
   it('in a Full project a dancer gets no colour of their own', () => {

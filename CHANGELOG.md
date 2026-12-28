@@ -4,6 +4,13 @@ All notable changes. Newest first. Add an entry under **Unreleased** in the same
 
 ## Unreleased
 
+### Added (Colour several dancers at once)
+- In a Simple project, the colour circle of any selected dancer now colours the whole selection, as one undo step.
+- In a Full project, the circle beside a dancer's name now opens the parts for the section on stage, and moves the dancer, or the whole selection, to the one you pick. No saved data changed.
+
+### Fixed
+- **Clicking a dancer's circle in a Full project unselected them.** It now opens the part choices and leaves the selection alone.
+
 ### Added (Choose what the printed formations show)
 - **Show dancer names** and **Show notes** boxes on the print screen, both on each time it opens. With names off, dots and the parts key use initials only, and dancers who would share them get longer ones ("MaC", "MiC"). With notes off, none are printed. No saved data changed.
 

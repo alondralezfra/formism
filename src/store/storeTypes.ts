@@ -49,8 +49,8 @@ export interface RosterSlice {
   addDancer: (name: string) => void
   renameDancer: (id: Id, name: string) => void
   removeDancer: (id: Id) => void
-  /** A Simple project's way of colouring a dancer (a Full project's colours come from the parts). */
-  setDancerColor: (id: Id, color: PartColorId) => void
+  /** A Simple project's way of colouring dancers, together as one step (a Full project's colours come from the parts). */
+  setDancerColors: (ids: Id[], color: PartColorId) => void
 }
 
 export interface FormationSlice {
@@ -95,6 +95,8 @@ export interface PartsSlice {
   removeSection: (id: Id) => void
   /** Puts a dancer in a part for a section; `null` clears it. */
   assignDancer: (sectionId: Id, dancerId: Id, partId: Id | null) => void
+  /** The same for several dancers, as one step. */
+  assignDancers: (sectionId: Id, dancerIds: Id[], partId: Id | null) => void
 }
 
 export interface ResourcesSlice {
